@@ -200,6 +200,8 @@ details.ajuda{border-top:1px solid var(--bd);padding:2px 0}details.ajuda summary
 .at-linha span{color:var(--mut,#667)}
 #at-horas-bloco[hidden]{display:none}
 
+.ver{font-size:.42em;font-weight:500;color:var(--mut,#667);opacity:.8;margin-left:6px;white-space:nowrap;vertical-align:middle;cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -258,7 +260,7 @@ const podeApagar = t => ehPrincipal() || (papel()==='adulto' && APAGAR_ADULTO.in
 const ativos = t => (S.d[t]||[]).filter(x => !x.apagado_em);
 const criancas = () => ativos('criancas');
 const crianca = id => (S.d.criancas||[]).find(c => c.id === id);
-const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '01/12 22:58';
+const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '01/12 23:04';
 const ICONES = [
   ['Pessoas', ['👶','🧒','👦','👧','🧑','👱','👱‍♀️','👨','👩','🧔','👨‍🦰','👩‍🦰','👨‍🦱','👩‍🦱','👨‍🦳','👩‍🦳','👨‍🦲','👩‍🦲','🧓','👴','👵','🙂','😀','😎','🤓','🥳','😇','🤠']],
   ['Famílias', ['👨‍👩‍👧','👨‍👩‍👦','👨‍👩‍👧‍👦','👩‍👧','👨‍👦','👪','🧑‍🤝‍🧑']],
@@ -690,7 +692,7 @@ function render(manterScroll){
   restauraFoco(foco);
   if (manterScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
 }
-const cab = (t, sub='', dir='') => `<div class="cab"><div><h1>${esc(t)}</h1>${sub?`<div class="sub">${esc(sub)}</div>`:''}</div>${dir?`<div class="fila">${dir}</div>`:''}</div>`;
+const cab = (t, sub='', dir='') => `<div class="cab"><div><h1>${esc(t)} <small class="ver" data-act="ver-versao" title="Toca para ver se há versão nova">${esc(fmtVersao())}</small></h1>${sub?`<div class="sub">${esc(sub)}</div>`:''}</div>${dir?`<div class="fila">${dir}</div>`:''}</div>`;
 const vazioCriancas = () => `<div class="card vazio">${ehPrincipal() ? 'Ainda não há filhos registados. Vai a <b>Família → Crianças</b> para os acrescentar.' : 'Ainda não há filhos registados. Pede ao principal para os acrescentar.'}
   ${ehPrincipal() ? '<div style="margin-top:8px"><button class="btn pri" data-act="crianca-nova">＋ Acrescentar criança</button></div>' : ''}</div>`;
 const pt = c => `<span class="pt-cor" style="background:${esc(c)}"></span>`;
@@ -1553,6 +1555,7 @@ const ACOES = {
   'trocar-familia': async d => { const m = S.memberships.find(x => x.familia_id === d.id); if (m) { S.carregado = false; await entrarFamilia(m); } },
   'instalar': async () => { const e = window.__instalar; if (!e) return; e.prompt(); await e.userChoice; window.__instalar = null; render(true); },
   'procurar-versao': async () => { await verificarVersao(false); },
+  'ver-versao': async () => { await verificarVersao(false); },
   'atualizar': async () => { await carregarTudo(); render(true); toast('Atualizado.', 'ok'); }
 };
 
