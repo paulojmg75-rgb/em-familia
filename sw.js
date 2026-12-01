@@ -26,7 +26,7 @@ self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.hostname.endsWith('supabase.co')) return;      // dados nunca ficam em cache
   e.respondWith(
-    fetch(r).then(res => {
+    fetch(r, {cache:'no-cache'}).then(res => {
       if (res.ok || res.type === 'opaque') { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); }
       return res;
     }).catch(() => caches.match(r).then(m => m || caches.match('./index.html')))
