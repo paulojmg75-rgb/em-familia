@@ -198,7 +198,7 @@ details.ajuda{border-top:1px solid var(--bd);padding:2px 0}details.ajuda summary
 <script>
 /* Se preferires, preenche aqui o endereço e a chave pública do teu projeto Supabase
    (Project Settings → API). Se deixares vazio, a app pede-os no primeiro arranque. */
-window.APP_CONFIG = { url: "https://codeltjagcxcgdcjsrrd.supabase.co", key: "sb_publishable_fzVqZSRuATssxbRo5pOJqg_8uV1AeFj" };
+window.APP_CONFIG = { url: "https://codeltjagcxcgdcjsrrd.supabase.co", key: "sb_publishable_fzVqZSRuATssxbRo5pOJqg_8uV1AeFj", vapid: "BLQ3OCChpUJh0ADW3P2wKtxdKWJrfbquDN1wbikUl2TSZ1tisGnncsLPOTK6vxsa4Rqs-1vscga6TmKzjX4S9eE" };
 </script>
 <script src="./supabase.js"></script>
 <script>
@@ -309,6 +309,46 @@ function confirmar(msg, rotulo='Confirmar', perigo=false){
   });
 }
 
+function isoParaLocal(iso){            // ISO (UTC) -> valor para <input type=datetime-local> na hora do telemóvel
+  if (!iso) return '';
+  const d = new Date(iso); if (isNaN(d)) return '';
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function fmtLembrete(iso){
+  const d = new Date(iso), p = n => String(n).padStart(2, '0');
+  return `${p(d.getDate())}/${p(d.getMonth()+1)} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+const AVISOS_OK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+function b64ParaBytes(b64){
+  const pad = '='.repeat((4 - b64.length % 4) % 4), raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(raw, c => c.charCodeAt(0));
+}
+async function avisosEstado(){
+  if (!AVISOS_OK()) return 'indisponivel';
+  if (Notification.permission === 'denied') return 'bloqueado';
+  try { const r = await navigator.serviceWorker.ready; return (await r.pushManager.getSubscription()) ? 'ativo' : 'desligado'; } catch { return 'desligado'; }
+}
+async function ativarAvisos(){
+  if (!AVISOS_OK()) throw new Error('Este telemóvel ou navegador não suporta avisos.');
+  const chave = (getCfg() || {}).vapid; if (!chave) throw new Error('Avisos ainda não configurados.');
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') throw new Error('Não deste permissão para avisos. Podes ativá-la nas definições do telemóvel.');
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ParaBytes(chave)});
+  const j = sub.toJSON();
+  await run(S.sb.rpc('guardar_push', {p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth}));
+  S.avisos = 'ativo';
+}
+async function desativarAvisos(){
+  try {
+    const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if (sub) { const ep = sub.endpoint; await sub.unsubscribe(); await S.sb.from('subscricoes_push').delete().eq('endpoint', ep); }
+  } catch {}
+  S.avisos = 'desligado';
+}
+
 function campoHTML(f){
   const id = 'f_' + f.name, v = f.value ?? '', req = f.required ? 'required' : '';
   const nome = `name="${esc(f.name)}" id="${id}"`;
@@ -335,6 +375,7 @@ function lerForm(form, fields){
   for (const f of fields) {
     const el = form.elements[f.name]; if (!el) continue;
     if (f.type === 'checkbox') o[f.name] = el.checked;
+    else if (f.type === 'datetime-local') { const v = (el.value || '').trim(); o[f.name] = v ? new Date(v).toISOString() : null; }
     else { let v = (el.value ?? '').trim(); o[f.name] = v === '' ? null : (f.type === 'number' ? Number(v) : v); }
   }
   return o;
@@ -348,7 +389,13 @@ function abrirForm({titulo, fields, rotulo='Guardar', aoGuardar, extra='', aviso
     e.preventDefault();
     if (!form.reportValidity()) return;
     const b = form.querySelector('[type=submit]'); b.disabled = true;
-    try { const ok = await aoGuardar(lerForm(form, fields), form); if (ok !== false) fecharModal(); }
+    try {
+      const dados = lerForm(form, fields), ok = await aoGuardar(dados, form);
+      if (ok !== false) {
+        fecharModal();
+        if (dados.lembrete_em && S.avisos !== 'ativo') setTimeout(() => toast('Lembrete guardado. Para receberes o aviso, ativa os 🔔 avisos em Família.', 'ok'), 400);
+      }
+    }
     catch (err) { toast(msgErro(err), 'err'); b.disabled = false; }
   };
   return form;
@@ -382,6 +429,7 @@ function limpaEstado(){
 }
 
 async function depoisLogin(){
+  avisosEstado().then(s => { S.avisos = s; });
   try {
     S.anon = !!(S.user && (S.user.is_anonymous || (S.user.app_metadata?.provider === 'anonymous')));
     const ms = await run(S.sb.from('membros').select('*, familias(nome)').eq('user_id', S.user.id));
@@ -686,7 +734,7 @@ function linhaTarefa(t){
   const pode = ehPais() || (ehFilho() && t.atribuida_a === S.me.id);
   const quem = t.atribuida_a ? (S.d.membros.find(m => m.id === t.atribuida_a)?.nome || '') : '';
   return `<li class="${t.feito?'feito':''}"><input type="checkbox" class="chk" data-change="tarefa-marcar" data-id="${t.id}" ${t.feito?'checked':''} ${pode?'':'disabled'} aria-label="Marcar como feito">
-    <div class="corpo"><div class="tit">${esc(t.titulo)}</div><div class="mut peq">${[quem, t.prazo ? 'até ' + fmtData(t.prazo) : ''].filter(Boolean).map(esc).join(' · ')}</div></div>
+    <div class="corpo"><div class="tit">${esc(t.titulo)}</div><div class="mut peq">${[quem, t.prazo ? 'até ' + fmtData(t.prazo) : ''].filter(Boolean).map(esc).join(' · ')}</div>${t.lembrete_em ? `<div style="margin-top:3px">${tagLembrete(t)}</div>` : ''}</div>
     ${podeApagar('tarefas') ? `<button class="btn peq" data-act="apagar" data-t="tarefas" data-id="${t.id}" aria-label="Apagar">🗑</button>` : ''}</li>`;
 }
 
@@ -713,6 +761,7 @@ function vHorarios(){
   const hojeD = dow(new Date());
   h += `<div class="dias-tab" role="group" aria-label="Dia da semana">${DIAS.map((n,i) => `<button data-act="h-dia" data-dia="${i+1}" aria-pressed="${dsel===i+1}" class="${hojeD===i+1?'hoje':''}">${n}</button>`).join('')}</div>`;
   const blocos = ativos('blocos_horario').filter(b => b.horario_id === hid);
+  if (!blocos.length) h += `<div class="card"><b>Ainda sem dias e horas.</b><p class="mut peq">${podeHorarios() ? 'Toca em <b>＋ Bloco</b> (ou no ＋ de cada dia) para acrescentar, por exemplo: quarta 18:00–19:00 e sexta 18:30–19:30.' : 'Pede a um adulto para acrescentar os dias e horas.'}</p></div>`;
   h += `<div class="semana">${DIAS_LONGO.map((nome, i) => {
     const n = i + 1, lista = blocos.filter(b => b.dia_semana === n).sort((a,b) => hh(a.hora_inicio) < hh(b.hora_inicio) ? -1 : 1);
     return `<div class="dia ${dsel===n?'sel':''} ${hojeD===n?'hoje':''}"><h3>${nome}</h3>${lista.length ? lista.map(b => `<button class="bloco" style="--c:${esc(b.cor || hor.cor)}" data-act="bloco" data-id="${b.id}">
@@ -732,7 +781,7 @@ function linhaTpc(t, completa=true){
   return `<li class="${feito?'feito':''}"><input type="checkbox" class="chk" data-change="tpc-marcar" data-id="${t.id}" ${feito?'checked':''} ${podeMarcar && t.estado!=='por_confirmar'?'':'disabled'} aria-label="Marcar TPC como feito">
     <div class="corpo"><div class="tit">${esc(t.titulo)}</div>
     <div class="mut peq">${[nomeDisc(t.disciplina_id), completa && criancas().length > 1 && c ? c.nome : '', t.descricao].filter(Boolean).map(esc).join(' · ')}</div>
-    <div class="fila" style="margin-top:3px">${t.prazo ? `<span class="tag ${atraso?'err':''}">${atraso?'Atrasado · ':''}${esc(fmtData(t.prazo))}</span>` : ''}
+    <div class="fila" style="margin-top:3px">${tagLembrete(t)}${t.prazo ? `<span class="tag ${atraso?'err':''}">${atraso?'Atrasado · ':''}${esc(fmtData(t.prazo))}</span>` : ''}
       ${t.prioridade === 1 ? '<span class="tag warn">Urgente</span>' : ''}${t.estado === 'por_confirmar' ? '<span class="tag warn">Por confirmar</span>' : ''}
       ${t.estado === 'feito' && ehPais() ? `<button class="btn peq" data-act="tpc-confirmar" data-id="${t.id}">✔ Confirmar</button>` : ''}
       ${t.estado === 'confirmado' ? '<span class="tag ok">Confirmado</span>' : t.estado === 'feito' ? '<span class="tag">Feito</span>' : ''}
@@ -740,12 +789,18 @@ function linhaTpc(t, completa=true){
     ${completa && (ehPais() || (ehFilho() && t.estado !== 'confirmado' && t.estado !== 'por_confirmar')) ? `<button class="btn peq" data-act="tpc-editar" data-id="${t.id}" aria-label="Editar">✏️</button>` : ''}
     ${completa && podeApagar('tpc') ? `<button class="btn peq" data-act="apagar" data-t="tpc" data-id="${t.id}" aria-label="Apagar">🗑</button>` : ''}</li>`;
 }
+function tagLembrete(t){
+  if (!t.lembrete_em) return '';
+  const enviado = t.lembrete_enviado_em && t.lembrete_enviado_em >= t.lembrete_em;
+  return `<span class="tag">${enviado ? '🔔✓' : '🔔'} ${esc(fmtLembrete(t.lembrete_em))}</span>`;
+}
 function linhaTeste(t, completa=true){
   const n = diasAte(t.data), c = crianca(t.crianca_id);
   return `<li><div class="corpo"><div class="tit"><b>${esc(t.titulo)}</b> <span class="tag">${esc(TIPOS_TESTE[t.tipo])}</span> ${t.modalidade === 'grupo' ? '<span class="tag">👥 Em grupo</span>' : t.modalidade === 'individual' ? '<span class="tag">👤 Individual</span>' : ''} ${t.estado === 'por_confirmar' ? '<span class="tag warn">Por confirmar</span>' : ''}</div>
     <div class="mut peq">${[nomeDisc(t.disciplina_id), completa && criancas().length > 1 && c ? c.nome : '', fmtData(t.data) + (t.hora ? ' · ' + hh(t.hora) : '')].filter(Boolean).map(esc).join(' · ')}</div>
     ${t.modalidade === 'grupo' && t.colegas && completa ? `<div class="peq" style="margin-top:2px">👥 ${esc(t.colegas)}</div>` : ''}
     ${t.materia && completa ? `<div class="peq" style="margin-top:2px">📖 ${esc(t.materia)}</div>` : ''}
+    ${t.lembrete_em && completa ? `<div style="margin-top:3px">${tagLembrete(t)}</div>` : ''}
     ${t.resultado !== null && t.resultado !== undefined ? `<div class="peq"><span class="tag ok">Resultado: ${esc(String(t.resultado).replace('.', ','))}${t.escala ? ' (' + esc(t.escala) + ')' : ''}</span></div>` : ''}
     ${t.estado === 'por_confirmar' && ehPais() ? `<div style="margin-top:4px"><button class="btn peq pri" data-act="proposta-aprovar" data-t="testes" data-id="${t.id}">Aprovar</button></div>` : ''}</div>
     <div style="text-align:right"><span class="tag ${n < 0 ? '' : n <= 2 ? 'err' : n <= 7 ? 'warn' : 'ok'}">${contagem(n)}</span>
@@ -821,9 +876,17 @@ function linhaItem(i){
 
 /* ---------- FAMÍLIA ---------- */
 const sec = (k, titulo, corpo, extra='') => `<details class="card" data-sec="${k}" ${S.ui.secs?.[k] ? 'open' : ''}><summary>${titulo}${extra}</summary>${corpo}</details>`;
+function htmlAvisos(){
+  const e = S.avisos || 'desligado';
+  if (e === 'indisponivel') return '<p class="mut">Este telemóvel ou navegador não suporta avisos. No Android, abre a app instalada (ou o Chrome).</p>';
+  if (e === 'bloqueado') return '<p class="mut">Os avisos estão bloqueados. Ativa-os nas definições do telemóvel (Aplicações → Em Família → Notificações) e volta aqui.</p>';
+  if (e === 'ativo') return '<p>✅ <b>Avisos ligados</b> neste telemóvel. Recebes os lembretes de TPC, testes, afazeres e datas.</p><button class="btn" data-act="avisos-desativar">Desligar avisos</button> <button class="btn" data-act="avisos-testar">Enviar um aviso de teste</button>';
+  return '<p class="mut">Liga os avisos para receberes os lembretes de TPC, testes, afazeres e datas, mesmo com a app fechada.</p><button class="btn pri" data-act="avisos-ativar">🔔 Ligar avisos</button>';
+}
 function vFamilia(){
   let h = cab(S.famNome, `${PAPEIS[papel()]} · ${S.me.nome}`);
   h += sec('ajuda', '❓ Ajuda e passo a passo', htmlAjuda());
+  h += sec('avisos', '🔔 Avisos neste telemóvel', htmlAvisos());
   const ms = S.d.membros || [], pend = ms.filter(m => m.estado === 'pendente');
   const ped = (S.d.pedidos_alteracao || []).slice().sort((a,b) => (b.criado_em||'') < (a.criado_em||'') ? -1 : 1);
   const pedPend = ped.filter(p => p.estado === 'pendente');
@@ -942,7 +1005,8 @@ const AJUDA = [
     <li>🖨 <b>Imprimir</b> sai em A4 (um horário ou todos os da criança).</li></ul>`],
   ['📚', 'Estudo: TPC e testes', '', `<ul><li><b>TPC:</b> começa "pendente". O filho marca como <b>feito</b> e um adulto <b>confirma</b>. O filho regista os TPC na hora (no fim da aula, para não esquecer) e pode corrigi-los até um adulto confirmar.</li>
     <li><b>Testes e trabalhos:</b> o filho também os regista e edita, e mostram quantos dias faltam. Nos trabalhos indica-se se é <b>individual ou em grupo</b> (e com que colegas). O resultado só é registado por um adulto.</li>
-    <li>O ecrã Hoje avisa o que está urgente.</li></ul>`],
+    <li>O ecrã Hoje avisa o que está urgente.</li>
+    <li>🔔 Em cada TPC, teste, afazer ou data podes pôr <b>"Lembrar-me em"</b> com dia e hora. Primeiro liga os avisos em <b>Família → 🔔 Avisos neste telemóvel</b> (uma vez em cada telemóvel).</li></ul>`],
   ['🛒', 'Compras', '', `<ol><li>Escreve o produto (e a quantidade) e toca em ＋ Adicionar.</li>
     <li>Na loja, toca na caixinha de cada produto para o <b>riscar</b>: fica riscado no mesmo sítio, e todos veem logo no telemóvel.</li>
     <li>No fim, um adulto toca em <b>Concluir compras</b>: os produtos riscados passam para o histórico e podes voltar a adicioná-los com ↺.</li>
@@ -1042,7 +1106,7 @@ function formHorario(h){
     aoGuardar: async v => {
       if (v.valido_de && v.valido_ate && v.valido_ate < v.valido_de) { toast('A data final é anterior à inicial.', 'err'); return false; }
       const obj = {nome:v.nome, tipo:v.tipo, crianca_id:v.crianca_id, cor:v.cor, ativo:v.ativo, valido_de:v.valido_de, valido_ate:v.valido_ate};
-      let id = h?.id;
+      let id = h?.id; const novo = !id;
       if (id) await atualiza('horarios', id, obj);
       else id = (await run(S.sb.from('horarios').insert({...obj, familia_id:S.fam}).select().single())).id;
       const det = {local:v.a_local, equipamento:v.a_equip, contacto_nome:v.a_cnome, contacto_tel:v.a_ctel, quem_leva:v.a_leva, quem_busca:v.a_busca, notas:v.a_notas};
@@ -1051,6 +1115,7 @@ function formHorario(h){
       }
       S.ui.hHorario = id; if (v.crianca_id) S.ui.hCrianca = v.crianca_id;
       await Promise.all([recarregar('horarios'), recarregar('atividades'), recarregar('blocos_horario')]);
+      if (novo) setTimeout(() => { toast('Horário criado. Agora põe os dias e as horas.', 'ok'); formBloco(null); }, 350);
     }});
 }
 function formBloco(b, diaPadrao){
@@ -1076,6 +1141,7 @@ function formBloco(b, diaPadrao){
     if (v.cor === hor.cor) v.cor = null;
     await gravar('blocos_horario', b?.id, b ? v : {...v, horario_id: hor.id});
     S.ui.hDia = v.dia_semana;
+    if (!b) setTimeout(async () => { if (await confirmar('Guardado. Acrescentar outro dia e hora a este horário?', 'Sim, outro dia')) formBloco(null, v.dia_semana % 7 + 1); }, 350);
   }});
 }
 function formAlteracao(b){
@@ -1099,7 +1165,8 @@ function formTpc(t){
     {name:'titulo', label:'O que é preciso fazer', required:true, max:120, value:t?.titulo},
     {name:'descricao', label:'Detalhes', type:'textarea', max:1000, value:t?.descricao},
     {name:'prazo', label:'Para quando', type:'date', value:t?.prazo, par:true},
-    {name:'prioridade', label:'Prioridade', type:'select', value:t?.prioridade || 2, options:[{v:1,l:'Urgente'},{v:2,l:'Normal'},{v:3,l:'Sem pressa'}]});
+    {name:'prioridade', label:'Prioridade', type:'select', value:t?.prioridade || 2, options:[{v:1,l:'Urgente'},{v:2,l:'Normal'},{v:3,l:'Sem pressa'}]},
+    {name:'lembrete_em', label:'🔔 Lembrar-me em (data e hora)', type:'datetime-local', value:isoParaLocal(t?.lembrete_em)});
   const form = abrirForm({titulo: t ? 'Editar TPC' : 'Novo TPC', fields:campos,
     aviso: filho ? 'Fica logo na tua lista e os pais também o veem.' : '',
     aoGuardar: async v => {
@@ -1121,7 +1188,8 @@ function formTeste(t){
     {name:'data', label:'Data', type:'date', required:true, value:t?.data, par:true}, {name:'hora', label:'Hora', type:'time', value:t ? hh(t.hora) : ''},
     {name:'modalidade', label:'Individual ou em grupo? (trabalhos)', type:'select', value:t?.modalidade || '', options:[{v:'',l:'—'},{v:'individual',l:'👤 Individual'},{v:'grupo',l:'👥 Em grupo'}]},
     {name:'colegas', label:'Colegas do grupo (se for em grupo)', max:300, value:t?.colegas, ph:'Ex.: Ana, Rui e Marta'},
-    {name:'materia', label:'Matéria / o que estudar ou fazer', type:'textarea', max:1000, value:t?.materia});
+    {name:'materia', label:'Matéria / o que estudar ou fazer', type:'textarea', max:1000, value:t?.materia},
+    {name:'lembrete_em', label:'🔔 Lembrar-me em (data e hora)', type:'datetime-local', value:isoParaLocal(t?.lembrete_em)});
   if (!filho && t) campos.push({name:'resultado', label:'Resultado', type:'number', step:'0.01', min:0, value:t.resultado, par:true},
     {name:'escala', label:'Escala', type:'select', value:t.escala || '', options:[{v:'',l:'—'},{v:'1-5',l:'1 a 5'},{v:'0-20',l:'0 a 20'},{v:'%',l:'Percentagem'}]});
   const form = abrirForm({titulo: t ? 'Editar teste ou trabalho' : 'Novo teste ou trabalho', fields:campos,
@@ -1150,7 +1218,8 @@ function formTarefa(){
   const ms = (S.d.membros || []).filter(m => m.estado === 'ativo' && m.papel !== 'convidado');
   abrirForm({titulo:'Novo afazer', fields:[{name:'titulo', label:'O que é preciso fazer', required:true, max:120},
     {name:'atribuida_a', label:'De quem', type:'select', options:[{v:'',l:'Qualquer pessoa'}].concat(ms.map(m => ({v:m.id, l:m.nome})))},
-    {name:'prazo', label:'Até quando', type:'date'}, {name:'descricao', label:'Detalhes', type:'textarea', max:500}],
+    {name:'prazo', label:'Até quando', type:'date'}, {name:'descricao', label:'Detalhes', type:'textarea', max:500},
+    {name:'lembrete_em', label:'🔔 Lembrar-me em (data e hora)', type:'datetime-local', value:isoParaLocal(null?.lembrete_em)}],
     aoGuardar: async v => { await gravar('tarefas', null, v); }});
 }
 function formEvento(e){
@@ -1161,7 +1230,8 @@ function formEvento(e){
     {name:'anual', label:'Repete todos os anos', type:'checkbox', value:e?.anual},
     {name:'aviso_dias', label:'Avisar quantos dias antes', type:'number', min:0, maxv:60, value:e?.aviso_dias ?? 1},
     {name:'crianca_id', label:'Relacionado com', type:'select', options:criancaOpts(true), value:e?.crianca_id || ''},
-    {name:'nota', label:'Nota', type:'textarea', max:500, value:e?.nota}],
+    {name:'nota', label:'Nota', type:'textarea', max:500, value:e?.nota},
+    {name:'lembrete_em', label:'🔔 Lembrar-me em (data e hora)', type:'datetime-local', value:isoParaLocal(e?.lembrete_em)}],
     aoGuardar: async v => { v.aviso_dias = Number(v.aviso_dias ?? 1); await gravar('eventos', e?.id, v); }});
 }
 function formNota(n){
@@ -1327,6 +1397,12 @@ const ACOES = {
     document.querySelectorAll('#entrada-seg .chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.aba === d.aba)));
     document.querySelectorAll('[data-sec]').forEach(x => { x.hidden = x.dataset.sec !== d.aba; });
     try { localStorage.setItem('fam_entrada', d.aba); } catch {}
+  },
+  'avisos-ativar': async () => { await ativarAvisos(); toast('Avisos ligados neste telemóvel.', 'ok'); render(true); },
+  'avisos-desativar': async () => { await desativarAvisos(); toast('Avisos desligados.', 'ok'); render(true); },
+  'avisos-testar': async () => {
+    const r = await navigator.serviceWorker.ready;
+    await r.showNotification('Em Família', {body:'Os avisos estão a funcionar. 🎉', icon:'icon-192.png', badge:'icon-192.png', tag:'teste'});
   },
   'e-aba': d => { S.ui.eTab = d.aba; render(true); },
   'e-crianca': d => { S.ui.eCrianca = d.id; render(true); },
