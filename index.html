@@ -258,7 +258,7 @@ const podeApagar = t => ehPrincipal() || (papel()==='adulto' && APAGAR_ADULTO.in
 const ativos = t => (S.d[t]||[]).filter(x => !x.apagado_em);
 const criancas = () => ativos('criancas');
 const crianca = id => (S.d.criancas||[]).find(c => c.id === id);
-const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '01/12 22:55';
+const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '01/12 22:58';
 const ICONES = [
   ['Pessoas', ['👶','🧒','👦','👧','🧑','👱','👱‍♀️','👨','👩','🧔','👨‍🦰','👩‍🦰','👨‍🦱','👩‍🦱','👨‍🦳','👩‍🦳','👨‍🦲','👩‍🦲','🧓','👴','👵','🙂','😀','😎','🤓','🥳','😇','🤠']],
   ['Famílias', ['👨‍👩‍👧','👨‍👩‍👦','👨‍👩‍👧‍👦','👩‍👧','👨‍👦','👪','🧑‍🤝‍🧑']],
@@ -292,6 +292,11 @@ async function atualiza(tabela, id, obj){            // update que falha se o RL
   if (!d || !d.length) throw new Error('Sem permissão para esta alteração.');
   return d[0];
 }
+
+/* ---------- aviso das atividades ---------- */
+const AVISO_ATIV = [{v:'',l:'Sem aviso'},{v:'0',l:'À hora de começar'},{v:'15',l:'15 minutos antes'},{v:'30',l:'30 minutos antes'},{v:'45',l:'45 minutos antes'},{v:'60',l:'1 hora antes'},{v:'90',l:'1 hora e meia antes'},{v:'120',l:'2 horas antes'},{v:'180',l:'3 horas antes'}];
+function emPausa(h){ const t = hoje(); return !!(h && h.pausa_de && t >= h.pausa_de && (!h.pausa_ate || t <= h.pausa_ate)); }
+function avisoNum(v){ return v === '' || v === null || v === undefined ? null : Number(v); }
 
 /* ---------- avisos e janelas ---------- */
 function toast(msg, tipo='', acao){
@@ -760,7 +765,7 @@ function vHorarios(){
   let hid = S.ui.hHorario; if (!hs.some(h => h.id === hid)) hid = S.ui.hHorario = hs[0]?.id || null;
   const hor = hs.find(h => h.id === hid);
   const dsel = S.ui.hDia || dow(new Date());
-  let h = cab('Horários', '', podeHorarios() ? (grupo === 'extra' ? '<button class="btn pri" data-act="atividade-nova">＋ Nova atividade</button>' : '<button class="btn pri" data-act="horario-novo">＋ Novo horário</button>') : (ehFilho() || ehPais() ? '<button class="btn" data-act="pedido-novo" data-tipo="horario">✋ Pedir alteração</button>' : ''));
+  let h = cab('Horários', '', podeHorarios() ? (grupo === 'extra' ? '<button class="btn pri" data-act="atividade-nova">＋ Nova atividade</button>' : (nEsc ? '' : '<button class="btn pri" data-act="horario-novo">＋ Criar horário escolar</button>')) : (ehFilho() || ehPais() ? '<button class="btn" data-act="pedido-novo" data-tipo="horario">✋ Pedir alteração</button>' : ''));
   if (cs.length > 1) h += `<div class="chips" role="group" aria-label="Criança">${cs.map(c => `<button class="chip" data-act="h-crianca" data-id="${c.id}" aria-pressed="${c.id===cid}">${avatar(c)} ${esc(c.nome)}</button>`).join('')}</div>`;
   h += `<div class="seg" role="group" aria-label="Tipo de horário"><button type="button" class="chip" data-act="h-grupo" data-g="escolar" aria-pressed="${grupo==='escolar'}">🏫 Escolar${nEsc ? ' (' + nEsc + ')' : ''}</button><button type="button" class="chip" data-act="h-grupo" data-g="extra" aria-pressed="${grupo==='extra'}">🎭 Atividades extra${nExtra ? ' (' + nExtra + ')' : ''}</button></div>`;
   if (!hs.length) return h + `<div class="card vazio">${grupo === 'escolar' ? 'Ainda não há horário escolar' : 'Ainda não há atividades extra'} para ${esc(crianca(cid).nome)}.${podeHorarios() ? `<div style="margin-top:8px"><button class="btn pri" data-act="${grupo === 'escolar' ? 'horario-novo' : 'atividade-nova'}">＋ ${grupo === 'escolar' ? 'Criar o horário escolar' : 'Nova atividade'}</button></div>` : ' Pede ao principal para criar.'}</div>`;
@@ -770,7 +775,9 @@ function vHorarios(){
     ${hor.crianca_id === null ? '<span class="tag">Família</span>' : ''}
     <div class="mut peq">${hor.valido_de || hor.valido_ate ? 'Válido ' + (hor.valido_de ? 'desde ' + fmtData(hor.valido_de, {day:'numeric', month:'short', year:'numeric'}) : '') + (hor.valido_ate ? ' até ' + fmtData(hor.valido_ate, {day:'numeric', month:'short', year:'numeric'}) : '') : 'Sem datas limite'}</div>
     ${at ? `<div class="mut peq">${[at.local && '📍 ' + at.local, at.equipamento && '🎒 ' + at.equipamento, at.quem_leva && 'Leva: ' + at.quem_leva, at.quem_busca && 'Busca: ' + at.quem_busca, at.contacto_nome && '☎ ' + at.contacto_nome + (at.contacto_tel ? ' ' + at.contacto_tel : '')].filter(Boolean).map(esc).join(' · ')}</div>` : ''}</div>
-    <div class="fila"><button class="btn" data-act="horario-imprimir" data-id="${hid}">🖨 Imprimir</button>${podeHorarios() ? `<button class="btn" data-act="bloco-novo" data-dia="${dsel}">＋ Bloco</button><button class="btn" data-act="horario-editar" data-id="${hid}">✏️ Editar</button>` : ''}</div></div></div>`;
+    ${hor.tipo === 'atividade' ? `<div class="fila" style="margin-top:4px">${hor.aviso_min === null || hor.aviso_min === undefined ? '<span class="tag">🔕 Sem aviso</span>' : emPausa(hor) ? `<span class="tag warn">⏸ Avisos em pausa${hor.pausa_ate ? ' até ' + esc(fmtData(hor.pausa_ate)) : ''}</span>` : `<span class="tag ok">🔔 Aviso ${hor.aviso_min ? hor.aviso_min + ' min antes' : 'à hora'}</span>`}
+      ${podeHorarios() ? (hor.pausa_de ? `<button class="btn peq" data-act="ativ-retomar" data-id="${hid}">▶ Retomar avisos</button>` : `<button class="btn peq" data-act="ativ-pausa" data-id="${hid}">⏸ Pausar avisos (férias)</button>`) : ''}</div>` : ''}
+    <div class="fila"><button class="btn" data-act="horario-imprimir" data-id="${hid}">🖨 Imprimir</button>${podeHorarios() ? `<button class="btn" data-act="bloco-novo" data-dia="${dsel}">＋ ${hor.tipo === 'atividade' ? 'Dia e hora' : 'Aula'}</button><button class="btn" data-act="horario-editar" data-id="${hid}">✏️ Editar</button>` : ''}</div></div></div>`;
   const hojeD = dow(new Date());
   h += `<div class="dias-tab" role="group" aria-label="Dia da semana">${DIAS.map((n,i) => `<button data-act="h-dia" data-dia="${i+1}" aria-pressed="${dsel===i+1}" class="${hojeD===i+1?'hoje':''}">${n}</button>`).join('')}</div>`;
   const blocos = ativos('blocos_horario').filter(b => b.horario_id === hid);
@@ -1014,7 +1021,7 @@ const AJUDA = [
     <li>No computador vês a semana toda; no telemóvel escolhes o dia.</li>
     <li>Toca num bloco para ver sala, local e material.</li>
     <li><b>Principal:</b> "＋ Novo horário" cria um horário, "＋ Bloco" acrescenta aulas, "✏️ Editar" altera. No bloco, "Só num dia…" regista uma falta de aula ou mudança de sala só nesse dia, sem mexer no horário normal.</li>
-    <li>🎭 <b>Atividades extra</b> (dança, futebol, natação…): toca em <b>＋ Nova atividade</b>, escolhe a atividade, marca os dias e as horas (podem ser diferentes em cada dia). Em "Mais detalhes" pões local, quem leva, o que levar e o contacto.</li>
+    <li>🎭 <b>Atividades extra</b> (dança, futebol, natação…): toca em <b>＋ Nova atividade</b>, escolhe a atividade, marca os dias e as horas (podem ser diferentes em cada dia). Escolhe também quando queres o 🔔 aviso (ex.: 30 min antes) — vale para todos os dias da atividade. Nas férias ou interrupções letivas toca em <b>⏸ Pausar avisos</b> e escolhe as datas. Em "Mais detalhes" pões local, quem leva, o que levar e o contacto.</li>
     <li>🖨 <b>Imprimir</b> sai em A4 (um horário ou todos os da criança).</li></ul>`],
   ['📚', 'Estudo: TPC e testes', '', `<ul><li><b>TPC:</b> começa "pendente". O filho marca como <b>feito</b> e um adulto <b>confirma</b>. O filho regista os TPC na hora (no fim da aula, para não esquecer) e pode corrigi-los até um adulto confirmar.</li>
     <li><b>Testes e trabalhos:</b> o filho também os regista e edita, e mostram quantos dias faltam. Nos trabalhos indica-se se é <b>individual ou em grupo</b> (e com que colegas). O resultado só é registado por um adulto.</li>
@@ -1112,13 +1119,16 @@ function formHorario(h){
     {name:'a_local', label:'Atividade: local', value:at?.local, max:120}, {name:'a_equip', label:'Atividade: equipamento a levar', value:at?.equipamento, max:300},
     {name:'a_cnome', label:'Contacto (treinador/professor)', value:at?.contacto_nome, max:80, par:true}, {name:'a_ctel', label:'Telefone', type:'tel', value:at?.contacto_tel, max:30},
     {name:'a_leva', label:'Quem leva', value:at?.quem_leva, max:60, par:true}, {name:'a_busca', label:'Quem vai buscar', value:at?.quem_busca, max:60},
-    {name:'a_notas', label:'Notas da atividade', type:'textarea', value:at?.notas, max:500}];
+    {name:'a_notas', label:'Notas da atividade', type:'textarea', value:at?.notas, max:500},
+    {name:'aviso_min', label:'🔔 Avisar-me nas atividades (todos os dias)', type:'select', options:AVISO_ATIV, value:h?.aviso_min ?? ''},
+    {name:'pausa_de', label:'⏸ Sem avisos de (férias / interrupção)', type:'date', value:h?.pausa_de, par:true}, {name:'pausa_ate', label:'até (vazio = até eu retomar)', type:'date', value:h?.pausa_ate}];
   abrirForm({titulo: h ? 'Editar horário' : 'Novo horário', fields: campos,
     aviso: 'Os campos "Atividade…" são opcionais e servem para futebol, explicações, etc.',
     extra: h && podeApagar('horarios') ? `<button type="button" class="btn per esq" data-act="apagar" data-t="horarios" data-id="${h.id}">🗑 Apagar</button>` : '',
     aoGuardar: async v => {
       if (v.valido_de && v.valido_ate && v.valido_ate < v.valido_de) { toast('A data final é anterior à inicial.', 'err'); return false; }
-      const obj = {nome:v.nome, tipo:v.tipo, crianca_id:v.crianca_id, cor:v.cor, ativo:v.ativo, valido_de:v.valido_de, valido_ate:v.valido_ate};
+      if (v.pausa_de && v.pausa_ate && v.pausa_ate < v.pausa_de) { toast('A pausa termina antes de começar.', 'err'); return false; }
+      const obj = {nome:v.nome, tipo:v.tipo, crianca_id:v.crianca_id, cor:v.cor, ativo:v.ativo, valido_de:v.valido_de, valido_ate:v.valido_ate, aviso_min:avisoNum(v.aviso_min), pausa_de:v.pausa_de || null, pausa_ate:v.pausa_ate || null};
       let id = h?.id; const novo = !id;
       if (id) await atualiza('horarios', id, obj);
       else id = (await run(S.sb.from('horarios').insert({...obj, familia_id:S.fam}).select().single())).id;
@@ -1235,7 +1245,8 @@ function formAtividade(){
     <div class="fld"><span>${cs.length > 1 ? '3' : '2'}. Em que dias?</span>
       <div class="seg7" id="at-dias" role="group" aria-label="Dias da semana">${DIAS.map((d,i) => `<button type="button" class="chip" data-act="at-dia" data-d="${i+1}" aria-pressed="false">${d}</button>`).join('')}</div>
       <div class="fila peq" style="gap:6px;margin-top:6px"><button type="button" class="btn peq" data-act="at-dias" data-g="uteis">Dias úteis</button><button type="button" class="btn peq" data-act="at-dias" data-g="todos">Todos os dias</button><button type="button" class="btn peq" data-act="at-dias" data-g="limpar">Limpar</button></div></div>
-    <div class="fld" id="at-horas-bloco" hidden><span>${cs.length > 1 ? '4' : '3'}. A que horas? <span class="mut peq">(pode ser diferente em cada dia)</span></span><div id="at-horas"></div></div>
+    <div class="fld" id="at-horas-bloco" hidden><span>${cs.length > 1 ? '4' : '3'}. A que horas? <span class="mut peq">(pode ser diferente em cada dia)</span></span><div id="at-horas"></div>
+      <label class="fld" style="margin-top:8px"><span>🔔 Avisar-me (em todos estes dias)</span><select name="aviso_min">${AVISO_ATIV.map(o => `<option value="${o.v}" ${o.v==='30'?'selected':''}>${o.l}</option>`).join('')}</select></label></div>
     <details class="fld"><summary><b>Mais detalhes</b> <span class="mut peq">(opcional)</span></summary>
       <label class="fld"><span>Local</span><input name="a_local" maxlength="120"></label>
       <div class="dupla"><label class="fld"><span>Quem leva</span><input name="a_leva" maxlength="60"></label><label class="fld"><span>Quem vai buscar</span><input name="a_busca" maxlength="60"></label></div>
@@ -1466,6 +1477,15 @@ const ACOES = {
   'e-crianca': d => { S.ui.eCrianca = d.id; render(true); },
   'c-lista': d => { S.ui.lista = d.id; S.hist = null; render(true); },
   'horario-novo': () => formHorario(null),
+  'ativ-pausa': d => {
+    const h = porId('horarios', d.id); if (!h) return;
+    abrirForm({titulo:'⏸ Pausar avisos — ' + h.nome, aviso:'Durante estes dias não chega nenhum aviso desta atividade. Depois volta tudo ao normal sozinho.',
+      fields:[{name:'pausa_de', label:'Sem avisos desde', type:'date', value:h.pausa_de || hoje(), required:true, par:true}, {name:'pausa_ate', label:'até (vazio = até eu retomar)', type:'date', value:h.pausa_ate}],
+      aoGuardar: async v => {
+        if (v.pausa_ate && v.pausa_ate < v.pausa_de) { toast('A pausa termina antes de começar.', 'err'); return false; }
+        await atualiza('horarios', h.id, {pausa_de:v.pausa_de, pausa_ate:v.pausa_ate || null}); await recarregar('horarios'); toast('Avisos em pausa ⏸', 'ok'); }});
+  },
+  'ativ-retomar': async d => { await atualiza('horarios', d.id, {pausa_de:null, pausa_ate:null}); await recarregar('horarios'); toast('Avisos retomados 🔔', 'ok'); },
   'horario-editar': d => formHorario(porId('horarios', d.id)),
   'bloco-novo': d => formBloco(null, Number(d.dia)),
   'bloco': d => {
@@ -1576,7 +1596,7 @@ const SUBMETER = {
     const de = f.valido_de.value || null, ate = f.valido_ate.value || null;
     if (de && ate && ate < de) { toast('A data final é anterior à inicial.', 'err'); return; }
     const cor = CORES_ATIV[ativos('horarios').filter(h => h.tipo !== 'escolar').length % CORES_ATIV.length];
-    const hor = await run(S.sb.from('horarios').insert({familia_id:S.fam, nome, tipo:'atividade', crianca_id:f.crianca_id.value, cor, ativo:true, valido_de:de, valido_ate:ate}).select().single());
+    const hor = await run(S.sb.from('horarios').insert({familia_id:S.fam, nome, tipo:'atividade', crianca_id:f.crianca_id.value, cor, ativo:true, valido_de:de, valido_ate:ate, aviso_min:avisoNum(f.aviso_min.value)}).select().single());
     const det = {local:f.a_local.value.trim() || null, equipamento:f.a_equip.value.trim() || null, contacto_nome:f.a_cnome.value.trim() || null, contacto_tel:f.a_ctel.value.trim() || null, quem_leva:f.a_leva.value.trim() || null, quem_busca:f.a_busca.value.trim() || null, notas:f.a_notas.value.trim() || null};
     try {
       if (Object.values(det).some(Boolean)) await run(S.sb.from('atividades').insert({...det, horario_id:hor.id, familia_id:S.fam}).select().single());
