@@ -189,6 +189,7 @@ details.ajuda{border-top:1px solid var(--bd);padding:2px 0}details.ajuda summary
 .seg{display:flex;gap:4px;padding:4px;background:var(--bg2,rgba(127,127,127,.12));border-radius:14px;margin:8px 0 14px}
 .seg .chip{flex:1 1 0;justify-content:center;text-align:center;border:0;background:transparent;border-radius:11px;min-height:42px;padding:8px 6px;font-weight:600;white-space:nowrap}
 .seg .chip[aria-pressed=true]{background:var(--pri);color:var(--pri-tx);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+[hidden]{display:none!important}
 
 </style>
 </head>
@@ -561,13 +562,14 @@ function ecraConfig(){
     <button class="btn pri" style="width:100%">Guardar</button></form>`);
 }
 function ecraEntrada(){
-  app().innerHTML = moldura(`<h1>Em Família</h1><p class="mut">Horários, estudo, compras e lembretes — tudo num só lugar.</p>
-    <div class="card"><h2>Tenho um código</h2><p class="mut peq" style="margin-top:-4px">Para filhos, avós e outros familiares. O principal dá-te o código.</p>
+  let aba = 'principal'; try { aba = localStorage.getItem('fam_entrada') === 'codigo' ? 'codigo' : 'principal'; } catch {}
+  app().innerHTML = moldura(`<h1>Em Família</h1><p class="mut">Horários, estudo, compras e lembretes.</p>
+    <div class="seg" id="entrada-seg" role="group" aria-label="Como queres entrar"><button type="button" class="chip" data-act="entrada-aba" data-aba="principal" aria-pressed="${aba==='principal'}">👤 Sou o principal</button><button type="button" class="chip" data-act="entrada-aba" data-aba="codigo" aria-pressed="${aba==='codigo'}">🔑 Tenho um código</button></div>
+    <div class="card" data-sec="codigo" ${aba==='codigo' ? '' : 'hidden'}><p class="mut peq" style="margin-top:0">Para filhos, avós e outros familiares. O principal dá-te o código.</p>
       <form data-submit="entrar-codigo"><label class="fld"><span>O teu nome</span><input name="nome" required maxlength="60" autocomplete="given-name"></label>
       <label class="fld"><span>Código</span><input name="codigo" required maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="XXXX-XXXX" style="text-transform:uppercase;letter-spacing:.1em"></label>
       <button class="btn pri" style="width:100%">Entrar com o código</button></form></div>
-    <div class="sep">ou</div>
-    <div class="card"><h2>Sou o principal</h2><p class="mut peq" style="margin-top:-4px">Quem cria a família e a gere.</p>
+    <div class="card" data-sec="principal" ${aba==='principal' ? '' : 'hidden'}><p class="mut peq" style="margin-top:0">Quem cria a família e a gere.</p>
       <div class="seg" id="modo-chips" role="group" aria-label="Criar conta ou entrar"><button type="button" class="chip" data-act="modo-conta" data-modo="criar" aria-pressed="true">✨ Criar conta</button><button type="button" class="chip" data-act="modo-conta" data-modo="entrar" aria-pressed="false">Já tenho conta</button></div>
       <form data-submit="entrar-principal"><input type="hidden" name="modo" value="criar"><label class="fld"><span>Email</span><input name="email" type="email" required autocomplete="email"></label>
       <label class="fld"><span>Palavra-passe <span class="mut peq" id="dica-pass">(mínimo 8, com letras e números)</span></span><input name="pass" type="password" required minlength="6" autocomplete="current-password"></label>
@@ -1320,6 +1322,11 @@ const ACOES = {
     f.modo.value = modo; f.pass.autocomplete = criar ? 'new-password' : 'current-password';
     document.getElementById('btn-modo').textContent = criar ? 'Criar conta' : 'Entrar';
     document.getElementById('dica-pass').style.display = criar ? '' : 'none';
+  },
+  'entrada-aba': d => {
+    document.querySelectorAll('#entrada-seg .chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.aba === d.aba)));
+    document.querySelectorAll('[data-sec]').forEach(x => { x.hidden = x.dataset.sec !== d.aba; });
+    try { localStorage.setItem('fam_entrada', d.aba); } catch {}
   },
   'e-aba': d => { S.ui.eTab = d.aba; render(true); },
   'e-crianca': d => { S.ui.eCrianca = d.id; render(true); },
