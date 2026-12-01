@@ -743,14 +743,18 @@ function vHorarios(){
   const cs = ehFilho() ? criancas().filter(c => c.id === S.me.crianca_id) : criancas();
   if (!cs.length) return cab('Horários') + vazioCriancas();
   let cid = S.ui.hCrianca; if (!cs.some(c => c.id === cid)) cid = S.ui.hCrianca = cs[0].id;
-  const hs = ativos('horarios').filter(h => h.crianca_id === cid || h.crianca_id === null)
+  const todos = ativos('horarios').filter(h => h.crianca_id === cid || h.crianca_id === null)
     .sort((a,b) => (a.tipo === 'escolar' ? 0 : 1) - (b.tipo === 'escolar' ? 0 : 1));
+  const nEsc = todos.filter(h => h.tipo === 'escolar').length, nExtra = todos.length - nEsc;
+  let grupo = S.ui.hGrupo; if (grupo !== 'escolar' && grupo !== 'extra') grupo = S.ui.hGrupo = (nEsc || !nExtra) ? 'escolar' : 'extra';
+  const hs = todos.filter(h => (h.tipo === 'escolar') === (grupo === 'escolar'));
   let hid = S.ui.hHorario; if (!hs.some(h => h.id === hid)) hid = S.ui.hHorario = hs[0]?.id || null;
   const hor = hs.find(h => h.id === hid);
   const dsel = S.ui.hDia || dow(new Date());
   let h = cab('Horários', '', podeHorarios() ? '<button class="btn pri" data-act="horario-novo">＋ Novo horário</button>' : (ehFilho() || ehPais() ? '<button class="btn" data-act="pedido-novo" data-tipo="horario">✋ Pedir alteração</button>' : ''));
   if (cs.length > 1) h += `<div class="chips" role="group" aria-label="Criança">${cs.map(c => `<button class="chip" data-act="h-crianca" data-id="${c.id}" aria-pressed="${c.id===cid}">${avatar(c)} ${esc(c.nome)}</button>`).join('')}</div>`;
-  if (!hs.length) return h + `<div class="card vazio">Ainda não há horários para ${esc(crianca(cid).nome)}.${podeHorarios() ? '<div style="margin-top:8px"><button class="btn pri" data-act="horario-novo">＋ Criar o horário escolar</button></div>' : ' Pede ao principal para criar.'}</div>`;
+  h += `<div class="seg" role="group" aria-label="Tipo de horário"><button type="button" class="chip" data-act="h-grupo" data-g="escolar" aria-pressed="${grupo==='escolar'}">🏫 Escolar${nEsc ? ' (' + nEsc + ')' : ''}</button><button type="button" class="chip" data-act="h-grupo" data-g="extra" aria-pressed="${grupo==='extra'}">⚽ Atividades extra${nExtra ? ' (' + nExtra + ')' : ''}</button></div>`;
+  if (!hs.length) return h + `<div class="card vazio">${grupo === 'escolar' ? 'Ainda não há horário escolar' : 'Ainda não há atividades extra'} para ${esc(crianca(cid).nome)}.${podeHorarios() ? `<div style="margin-top:8px"><button class="btn pri" data-act="horario-novo">＋ ${grupo === 'escolar' ? 'Criar o horário escolar' : 'Acrescentar uma atividade'}</button></div>` : ' Pede ao principal para criar.'}</div>`;
   h += `<div class="chips" role="group" aria-label="Horário">${hs.map(x => `<button class="chip ${x.ativo?'':'inativo'}" data-act="h-horario" data-id="${x.id}" aria-pressed="${x.id===hid}">${pt(x.cor)}${esc(x.nome)}${x.ativo?'':' (inativo)'}</button>`).join('')}</div>`;
   const at = ativos('atividades').find(a => a.horario_id === hid);
   h += `<div class="card"><div class="fila sp"><div><b>${esc(hor.nome)}</b> <span class="tag">${esc(TIPOS_HORARIO[hor.tipo]?.split(' (')[0])}</span>
@@ -1091,8 +1095,8 @@ function formCrianca(c){
 function formHorario(h){
   const at = h ? ativos('atividades').find(a => a.horario_id === h.id) : null;
   const campos = [
-    {name:'nome', label:'Nome do horário', required:true, max:80, value:h?.nome || (ativos('horarios').some(x => x.crianca_id === S.ui.hCrianca && x.tipo === 'escolar') ? '' : 'Horário escolar'), ph:'Ex.: Horário escolar, Futebol, Explicações'},
-    {name:'tipo', label:'Tipo', type:'select', options: optsIdx(Object.entries(TIPOS_HORARIO)), value:h?.tipo || 'escolar'},
+    {name:'nome', label:'Nome do horário', required:true, max:80, value:h?.nome || (ativos('horarios').some(x => x.crianca_id === S.ui.hCrianca && x.tipo === 'escolar') || S.ui.hGrupo === 'extra' ? '' : 'Horário escolar'), ph:'Ex.: Horário escolar, Futebol, Explicações'},
+    {name:'tipo', label:'Tipo', type:'select', options: optsIdx(Object.entries(TIPOS_HORARIO)), value:h?.tipo || (S.ui.hGrupo === 'extra' ? 'atividade' : 'escolar')},
     {name:'crianca_id', label:'De quem é', type:'select', options: criancaOpts(true), value: h ? (h.crianca_id || '') : S.ui.hCrianca},
     {name:'cor', label:'Cor', type:'color', value:h?.cor || '#d99a1b', par:true}, {name:'ativo', label:'Horário em uso', type:'checkbox', value:h ? h.ativo : true},
     {name:'valido_de', label:'Válido desde', type:'date', value:h?.valido_de, par:true}, {name:'valido_ate', label:'Válido até', type:'date', value:h?.valido_ate},
@@ -1113,7 +1117,7 @@ function formHorario(h){
       if (Object.values(det).some(Boolean) || at) {
         if (at) await atualiza('atividades', at.id, det); else await run(S.sb.from('atividades').insert({...det, horario_id:id, familia_id:S.fam}).select().single());
       }
-      S.ui.hHorario = id; if (v.crianca_id) S.ui.hCrianca = v.crianca_id;
+      S.ui.hHorario = id; S.ui.hGrupo = v.tipo === 'escolar' ? 'escolar' : 'extra'; if (v.crianca_id) S.ui.hCrianca = v.crianca_id;
       await Promise.all([recarregar('horarios'), recarregar('atividades'), recarregar('blocos_horario')]);
       if (novo) setTimeout(() => { toast('Horário criado. Agora põe os dias e as horas.', 'ok'); formBloco(null); }, 350);
     }});
@@ -1383,6 +1387,7 @@ const ACOES = {
   'ir': d => { S.ui.tab = d.aba; render(); },
   'dia-': () => { S.ui.off--; render(true); }, 'dia0': () => { S.ui.off = 0; render(true); }, 'dia+': () => { S.ui.off++; render(true); },
   'h-crianca': d => { S.ui.hCrianca = d.id; S.ui.hHorario = null; render(true); },
+  'h-grupo': d => { S.ui.hGrupo = d.g; S.ui.hHorario = null; render(true); },
   'h-horario': d => { S.ui.hHorario = d.id; render(true); },
   'h-dia': d => { S.ui.hDia = Number(d.dia); render(true); },
   'modo-conta': d => {
