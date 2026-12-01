@@ -186,6 +186,10 @@ details.ajuda{border-top:1px solid var(--bd);padding:2px 0}details.ajuda summary
 .versao{display:none}
 @media (min-width:900px){.versao{display:block;margin-top:auto;padding:12px 14px;font-size:.72rem;color:var(--mut)}}
 
+.seg{display:flex;gap:4px;padding:4px;background:var(--bg2,rgba(127,127,127,.12));border-radius:14px;margin:8px 0 14px}
+.seg .chip{flex:1 1 0;justify-content:center;text-align:center;border:0;background:transparent;border-radius:11px;min-height:42px;padding:8px 6px;font-weight:600;white-space:nowrap}
+.seg .chip[aria-pressed=true]{background:var(--pri);color:var(--pri-tx);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+
 </style>
 </head>
 <body>
@@ -564,7 +568,7 @@ function ecraEntrada(){
       <button class="btn pri" style="width:100%">Entrar com o código</button></form></div>
     <div class="sep">ou</div>
     <div class="card"><h2>Sou o principal</h2><p class="mut peq" style="margin-top:-4px">Quem cria a família e a gere.</p>
-      <div class="chips" id="modo-chips"><button type="button" class="chip" data-act="modo-conta" data-modo="criar" aria-pressed="true">✨ Primeira vez: criar conta</button><button type="button" class="chip" data-act="modo-conta" data-modo="entrar" aria-pressed="false">Já tenho conta</button></div>
+      <div class="seg" id="modo-chips" role="group" aria-label="Criar conta ou entrar"><button type="button" class="chip" data-act="modo-conta" data-modo="criar" aria-pressed="true">✨ Criar conta</button><button type="button" class="chip" data-act="modo-conta" data-modo="entrar" aria-pressed="false">Já tenho conta</button></div>
       <form data-submit="entrar-principal"><input type="hidden" name="modo" value="criar"><label class="fld"><span>Email</span><input name="email" type="email" required autocomplete="email"></label>
       <label class="fld"><span>Palavra-passe <span class="mut peq" id="dica-pass">(mínimo 8, com letras e números)</span></span><input name="pass" type="password" required minlength="6" autocomplete="current-password"></label>
       <button class="btn pri" id="btn-modo" style="width:100%">Criar conta</button></form></div><p class="mut peq centro">${esc(fmtVersao())}</p>`);
