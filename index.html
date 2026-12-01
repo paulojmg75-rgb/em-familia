@@ -191,6 +191,15 @@ details.ajuda{border-top:1px solid var(--bd);padding:2px 0}details.ajuda summary
 .seg .chip[aria-pressed=true]{background:var(--pri);color:var(--pri-tx);box-shadow:0 1px 3px rgba(0,0,0,.2)}
 [hidden]{display:none!important}
 
+.seg7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:4px}
+.seg7 .chip{justify-content:center;padding:6px 0;min-height:42px;font-weight:600;border-radius:12px}
+#at-sug .chip{padding:6px 11px}
+.at-linha{display:flex;align-items:center;gap:8px;margin:6px 0}
+.at-linha b{flex:0 0 78px;font-size:.95em}
+.at-linha input{flex:1 1 0;min-width:0}
+.at-linha span{color:var(--mut,#667)}
+#at-horas-bloco[hidden]{display:none}
+
 </style>
 </head>
 <body>
@@ -249,7 +258,7 @@ const podeApagar = t => ehPrincipal() || (papel()==='adulto' && APAGAR_ADULTO.in
 const ativos = t => (S.d[t]||[]).filter(x => !x.apagado_em);
 const criancas = () => ativos('criancas');
 const crianca = id => (S.d.criancas||[]).find(c => c.id === id);
-const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '01/12 22:43';
+const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '01/12 22:55';
 const ICONES = [
   ['Pessoas', ['👶','🧒','👦','👧','🧑','👱','👱‍♀️','👨','👩','🧔','👨‍🦰','👩‍🦰','👨‍🦱','👩‍🦱','👨‍🦳','👩‍🦳','👨‍🦲','👩‍🦲','🧓','👴','👵','🙂','😀','😎','🤓','🥳','😇','🤠']],
   ['Famílias', ['👨‍👩‍👧','👨‍👩‍👦','👨‍👩‍👧‍👦','👩‍👧','👨‍👦','👪','🧑‍🤝‍🧑']],
@@ -751,10 +760,10 @@ function vHorarios(){
   let hid = S.ui.hHorario; if (!hs.some(h => h.id === hid)) hid = S.ui.hHorario = hs[0]?.id || null;
   const hor = hs.find(h => h.id === hid);
   const dsel = S.ui.hDia || dow(new Date());
-  let h = cab('Horários', '', podeHorarios() ? '<button class="btn pri" data-act="horario-novo">＋ Novo horário</button>' : (ehFilho() || ehPais() ? '<button class="btn" data-act="pedido-novo" data-tipo="horario">✋ Pedir alteração</button>' : ''));
+  let h = cab('Horários', '', podeHorarios() ? (grupo === 'extra' ? '<button class="btn pri" data-act="atividade-nova">＋ Nova atividade</button>' : '<button class="btn pri" data-act="horario-novo">＋ Novo horário</button>') : (ehFilho() || ehPais() ? '<button class="btn" data-act="pedido-novo" data-tipo="horario">✋ Pedir alteração</button>' : ''));
   if (cs.length > 1) h += `<div class="chips" role="group" aria-label="Criança">${cs.map(c => `<button class="chip" data-act="h-crianca" data-id="${c.id}" aria-pressed="${c.id===cid}">${avatar(c)} ${esc(c.nome)}</button>`).join('')}</div>`;
   h += `<div class="seg" role="group" aria-label="Tipo de horário"><button type="button" class="chip" data-act="h-grupo" data-g="escolar" aria-pressed="${grupo==='escolar'}">🏫 Escolar${nEsc ? ' (' + nEsc + ')' : ''}</button><button type="button" class="chip" data-act="h-grupo" data-g="extra" aria-pressed="${grupo==='extra'}">🎭 Atividades extra${nExtra ? ' (' + nExtra + ')' : ''}</button></div>`;
-  if (!hs.length) return h + `<div class="card vazio">${grupo === 'escolar' ? 'Ainda não há horário escolar' : 'Ainda não há atividades extra'} para ${esc(crianca(cid).nome)}.${podeHorarios() ? `<div style="margin-top:8px"><button class="btn pri" data-act="horario-novo">＋ ${grupo === 'escolar' ? 'Criar o horário escolar' : 'Acrescentar uma atividade'}</button></div>` : ' Pede ao principal para criar.'}</div>`;
+  if (!hs.length) return h + `<div class="card vazio">${grupo === 'escolar' ? 'Ainda não há horário escolar' : 'Ainda não há atividades extra'} para ${esc(crianca(cid).nome)}.${podeHorarios() ? `<div style="margin-top:8px"><button class="btn pri" data-act="${grupo === 'escolar' ? 'horario-novo' : 'atividade-nova'}">＋ ${grupo === 'escolar' ? 'Criar o horário escolar' : 'Nova atividade'}</button></div>` : ' Pede ao principal para criar.'}</div>`;
   h += `<div class="chips" role="group" aria-label="Horário">${hs.map(x => `<button class="chip ${x.ativo?'':'inativo'}" data-act="h-horario" data-id="${x.id}" aria-pressed="${x.id===hid}">${pt(x.cor)}${esc(x.nome)}${x.ativo?'':' (inativo)'}</button>`).join('')}</div>`;
   const at = ativos('atividades').find(a => a.horario_id === hid);
   h += `<div class="card"><div class="fila sp"><div><b>${esc(hor.nome)}</b> <span class="tag">${esc(TIPOS_HORARIO[hor.tipo]?.split(' (')[0])}</span>
@@ -1005,7 +1014,7 @@ const AJUDA = [
     <li>No computador vês a semana toda; no telemóvel escolhes o dia.</li>
     <li>Toca num bloco para ver sala, local e material.</li>
     <li><b>Principal:</b> "＋ Novo horário" cria um horário, "＋ Bloco" acrescenta aulas, "✏️ Editar" altera. No bloco, "Só num dia…" regista uma falta de aula ou mudança de sala só nesse dia, sem mexer no horário normal.</li>
-    <li>Podes pôr dados da atividade: local, equipamento, quem leva/busca, contacto.</li>
+    <li>🎭 <b>Atividades extra</b> (dança, futebol, natação…): toca em <b>＋ Nova atividade</b>, escolhe a atividade, marca os dias e as horas (podem ser diferentes em cada dia). Em "Mais detalhes" pões local, quem leva, o que levar e o contacto.</li>
     <li>🖨 <b>Imprimir</b> sai em A4 (um horário ou todos os da criança).</li></ul>`],
   ['📚', 'Estudo: TPC e testes', '', `<ul><li><b>TPC:</b> começa "pendente". O filho marca como <b>feito</b> e um adulto <b>confirma</b>. O filho regista os TPC na hora (no fim da aula, para não esquecer) e pode corrigi-los até um adulto confirmar.</li>
     <li><b>Testes e trabalhos:</b> o filho também os regista e edita, e mostram quantos dias faltam. Nos trabalhos indica-se se é <b>individual ou em grupo</b> (e com que colegas). O resultado só é registado por um adulto.</li>
@@ -1208,6 +1217,43 @@ function formTeste(t){
     }});
   ligarDisciplinas(form, t?.disciplina_id);
 }
+
+/* ---------- NOVA ATIVIDADE (passo único) ---------- */
+const SUG_ATIV = [['🩰','Dança'],['⚽','Futebol'],['🏊','Natação'],['🎵','Música'],['🥋','Judo'],['🗣️','Inglês'],['📖','Explicações'],['🎨','Pintura']];
+const CORES_ATIV = ['#d99a1b','#7c3aed','#0e7490','#db2777','#16a34a','#ea580c','#2563eb'];
+function formAtividade(){
+  const cs = criancas(); if (!cs.length) return toast('Primeiro acrescenta uma criança em Família.', 'err');
+  const cid = S.ui.hCrianca && cs.some(c => c.id === S.ui.hCrianca) ? S.ui.hCrianca : cs[0].id;
+  abrirModal(`<form id="atform" data-submit="atividade-guardar" novalidate>
+    <h2>🎭 Nova atividade</h2>
+    <p class="mut peq" style="margin-top:-6px">Escolhe, marca os dias e as horas. É só isso.</p>
+    <div class="fld"><span>1. Qual é a atividade?</span>
+      <div class="chips" id="at-sug">${SUG_ATIV.map(([i,n]) => `<button type="button" class="chip" data-act="at-sug" data-n="${esc(i + ' ' + n)}">${i} ${n}</button>`).join('')}</div>
+      <input name="nome" required maxlength="80" placeholder="ou escreve o nome" autocomplete="off"></div>
+    ${cs.length > 1 ? `<label class="fld"><span>2. Para quem?</span><select name="crianca_id">${cs.map(c => `<option value="${c.id}" ${c.id===cid?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>`
+      : `<input type="hidden" name="crianca_id" value="${cid}">`}
+    <div class="fld"><span>${cs.length > 1 ? '3' : '2'}. Em que dias?</span>
+      <div class="seg7" id="at-dias" role="group" aria-label="Dias da semana">${DIAS.map((d,i) => `<button type="button" class="chip" data-act="at-dia" data-d="${i+1}" aria-pressed="false">${d}</button>`).join('')}</div>
+      <div class="fila peq" style="gap:6px;margin-top:6px"><button type="button" class="btn peq" data-act="at-dias" data-g="uteis">Dias úteis</button><button type="button" class="btn peq" data-act="at-dias" data-g="todos">Todos os dias</button><button type="button" class="btn peq" data-act="at-dias" data-g="limpar">Limpar</button></div></div>
+    <div class="fld" id="at-horas-bloco" hidden><span>${cs.length > 1 ? '4' : '3'}. A que horas? <span class="mut peq">(pode ser diferente em cada dia)</span></span><div id="at-horas"></div></div>
+    <details class="fld"><summary><b>Mais detalhes</b> <span class="mut peq">(opcional)</span></summary>
+      <label class="fld"><span>Local</span><input name="a_local" maxlength="120"></label>
+      <div class="dupla"><label class="fld"><span>Quem leva</span><input name="a_leva" maxlength="60"></label><label class="fld"><span>Quem vai buscar</span><input name="a_busca" maxlength="60"></label></div>
+      <label class="fld"><span>O que levar</span><input name="a_equip" maxlength="300" placeholder="Ex.: sapatilhas, garrafa de água"></label>
+      <div class="dupla"><label class="fld"><span>Treinador / professor</span><input name="a_cnome" maxlength="80"></label><label class="fld"><span>Telefone</span><input name="a_ctel" type="tel" maxlength="30"></label></div>
+      <div class="dupla"><label class="fld"><span>Começa em</span><input name="valido_de" type="date"></label><label class="fld"><span>Termina em</span><input name="valido_ate" type="date"></label></div>
+      <label class="fld"><span>Notas</span><textarea name="a_notas" rows="2" maxlength="500"></textarea></label></details>
+    <div class="acoes"><button type="button" class="btn" data-act="fechar">Cancelar</button><button class="btn pri" type="submit">Guardar atividade</button></div></form>`);
+}
+function atHoras(){
+  const rows = $('#at-horas'); if (!rows) return;
+  const sel = [...document.querySelectorAll('#at-dias [aria-pressed=true]')].map(b => Number(b.dataset.d)).sort((a,b) => a - b);
+  const atuais = {}; rows.querySelectorAll('[data-dia]').forEach(r => { atuais[r.dataset.dia] = [r.querySelector('[name=ini]').value, r.querySelector('[name=fim]').value]; });
+  let ult = ['17:00', '18:00']; for (const d of Object.keys(atuais)) ult = atuais[d];
+  rows.innerHTML = sel.map(d => { const v = atuais[d] || ult; ult = v;
+    return `<div class="at-linha" data-dia="${d}"><b>${DIAS_LONGO[d-1].replace('-feira','')}</b><input type="time" name="ini" value="${v[0]}" required aria-label="Início"><span>às</span><input type="time" name="fim" value="${v[1]}" required aria-label="Fim"></div>`; }).join('');
+  $('#at-horas-bloco').hidden = !sel.length;
+}
 function formPedido(tipo){
   const filho = ehFilho();
   const campos = [{name:'tipo', label:'Sobre', type:'select', value:tipo || 'outro', options:[{v:'horario',l:'Horário'},{v:'tpc',l:'TPC'},{v:'teste',l:'Teste'},{v:'atividade',l:'Atividade'},{v:'outro',l:'Outro'}]}];
@@ -1387,6 +1433,13 @@ const ACOES = {
   'ir': d => { S.ui.tab = d.aba; render(); },
   'dia-': () => { S.ui.off--; render(true); }, 'dia0': () => { S.ui.off = 0; render(true); }, 'dia+': () => { S.ui.off++; render(true); },
   'h-crianca': d => { S.ui.hCrianca = d.id; S.ui.hHorario = null; render(true); },
+  'atividade-nova': () => formAtividade(),
+  'at-sug': d => { const i = document.querySelector('#atform [name=nome]'); i.value = d.n; i.focus(); },
+  'at-dia': (d, el) => { el.setAttribute('aria-pressed', String(el.getAttribute('aria-pressed') !== 'true')); atHoras(); },
+  'at-dias': d => {
+    const alvo = d.g === 'uteis' ? [1,2,3,4,5] : d.g === 'todos' ? [1,2,3,4,5,6,7] : [];
+    document.querySelectorAll('#at-dias .chip').forEach(b => b.setAttribute('aria-pressed', String(alvo.includes(Number(b.dataset.d))))); atHoras();
+  },
   'h-grupo': d => { S.ui.hGrupo = d.g; S.ui.hHorario = null; render(true); },
   'h-horario': d => { S.ui.hHorario = d.id; render(true); },
   'h-dia': d => { S.ui.hDia = Number(d.dia); render(true); },
@@ -1508,6 +1561,30 @@ const SUBMETER = {
       const r = await registarPrincipal(email, pass);
       if (r === 'confirmar') { toast('Enviámos um email. Abre-o e carrega no link para confirmar; depois volta aqui, escolhe "Já tenho conta" e entra.', 'ok'); const c = document.querySelector('[data-modo=entrar]'); if (c) c.click(); }
     } else await entrarPrincipal(email, pass);
+  },
+  'atividade-guardar': async f => {
+    const nome = f.nome.value.trim(); if (!nome) { toast('Escolhe ou escreve o nome da atividade.', 'err'); f.nome.focus(); return; }
+    const linhas = [...f.querySelectorAll('#at-horas [data-dia]')];
+    if (!linhas.length) { toast('Marca pelo menos um dia da semana.', 'err'); return; }
+    const blocos = [];
+    for (const r of linhas) {
+      const ini = r.querySelector('[name=ini]').value, fim = r.querySelector('[name=fim]').value;
+      if (!ini || !fim) { toast('Falta a hora em ' + DIAS_LONGO[Number(r.dataset.dia) - 1] + '.', 'err'); return; }
+      if (fim <= ini) { toast('Em ' + DIAS_LONGO[Number(r.dataset.dia) - 1] + ' o fim tem de ser depois do início.', 'err'); return; }
+      blocos.push({dia_semana:Number(r.dataset.dia), hora_inicio:ini, hora_fim:fim});
+    }
+    const de = f.valido_de.value || null, ate = f.valido_ate.value || null;
+    if (de && ate && ate < de) { toast('A data final é anterior à inicial.', 'err'); return; }
+    const cor = CORES_ATIV[ativos('horarios').filter(h => h.tipo !== 'escolar').length % CORES_ATIV.length];
+    const hor = await run(S.sb.from('horarios').insert({familia_id:S.fam, nome, tipo:'atividade', crianca_id:f.crianca_id.value, cor, ativo:true, valido_de:de, valido_ate:ate}).select().single());
+    const det = {local:f.a_local.value.trim() || null, equipamento:f.a_equip.value.trim() || null, contacto_nome:f.a_cnome.value.trim() || null, contacto_tel:f.a_ctel.value.trim() || null, quem_leva:f.a_leva.value.trim() || null, quem_busca:f.a_busca.value.trim() || null, notas:f.a_notas.value.trim() || null};
+    try {
+      if (Object.values(det).some(Boolean)) await run(S.sb.from('atividades').insert({...det, horario_id:hor.id, familia_id:S.fam}).select().single());
+      await run(S.sb.from('blocos_horario').insert(blocos.map(b => ({...b, titulo:nome, horario_id:hor.id, familia_id:S.fam}))).select());
+    } catch (e) { await S.sb.from('horarios').delete().eq('id', hor.id); throw e; }   // não deixa uma atividade a meio
+    S.ui.hHorario = hor.id; S.ui.hGrupo = 'extra'; S.ui.hCrianca = f.crianca_id.value; S.ui.hDia = blocos[0].dia_semana;
+    await Promise.all([recarregar('horarios'), recarregar('atividades'), recarregar('blocos_horario')]);
+    fecharModal(); toast('Atividade guardada ✅', 'ok');
   },
   'entrar-codigo': async f => { await entrarComCodigo(f.nome.value.trim(), f.codigo.value.trim()); },
   'criar-familia': async f => { await criarFamilia(f.familia.value.trim(), f.nome.value.trim()); },
