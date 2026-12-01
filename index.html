@@ -1,0 +1,1453 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Em Família</title>
+<meta name="theme-color" content="#0f766e">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Em Família">
+<style>
+:root{
+  --bg:#f1f6f4;--card:#ffffff;--tx:#14221f;--mut:#5a6f6a;--pri:#0f766e;--pri-tx:#ffffff;--pri-soft:#dcf1ec;
+  --bd:#d9e5e1;--ok:#15803d;--ok-soft:#dcfce7;--warn:#b45309;--warn-soft:#fef3c7;--err:#b91c1c;--err-soft:#fee2e2;
+  --r:14px;--nav-h:62px;--sh:0 1px 2px rgba(10,50,45,.07),0 4px 14px rgba(10,50,45,.07);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0b1613;--card:#13221f;--tx:#e8f3f0;--mut:#9ab5ae;--pri:#4fd1bd;--pri-tx:#06201c;--pri-soft:#163430;
+  --bd:#244039;--ok:#4ade80;--ok-soft:#14301f;--warn:#fbbf24;--warn-soft:#3a2d0c;--err:#f87171;--err-soft:#3b1717;--sh:none}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.2}
+h1{font-size:1.5rem}h2{font-size:1.2rem}h3{font-size:1rem}
+a{color:var(--pri)}
+.mut{color:var(--mut)}.peq{font-size:.85rem}.centro{text-align:center}
+.oculto{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- estrutura adaptável ---------- */
+#shell{display:grid;grid-template-columns:minmax(0,1fr);min-height:100dvh}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--card);border-top:1px solid var(--bd);
+  padding-bottom:env(safe-area-inset-bottom)}
+#nav button{flex:1;border:0;background:none;padding:8px 2px 6px;min-height:var(--nav-h);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:2px;font-size:.72rem;color:var(--mut);cursor:pointer;position:relative}
+#nav button .ic{font-size:1.4rem;line-height:1}
+#nav button[aria-current=page]{color:var(--pri);font-weight:600}
+#nav .pt{position:absolute;top:6px;left:calc(50% + 8px);background:var(--err);color:#fff;border-radius:99px;font-size:.65rem;min-width:18px;height:18px;
+  display:grid;place-items:center;padding:0 4px}
+#nav .marca{display:none}
+main{width:100%;max-width:1100px;margin:0 auto;padding:14px 14px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))}
+@media (min-width:900px){
+  #shell{grid-template-columns:230px minmax(0,1fr)}
+  #nav{position:sticky;top:0;height:100dvh;flex-direction:column;border-top:0;border-right:1px solid var(--bd);padding:16px 10px;gap:4px;align-self:start}
+  #nav .marca{display:block;font-weight:700;font-size:1.1rem;padding:6px 12px 14px;color:var(--pri)}
+  #nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:46px;padding:8px 12px;border-radius:12px;font-size:1rem}
+  #nav button[aria-current=page]{background:var(--pri-soft)}
+  #nav .pt{position:static;margin-left:auto}
+  main{padding:22px 26px 40px}
+}
+.cab{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.cab .sub{color:var(--mut);font-size:.9rem}
+.grelha{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
+
+/* ---------- componentes ---------- */
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px;box-shadow:var(--sh)}
+.card+.card{margin-top:12px}.grelha>.card{margin-top:0!important}
+.card h2,.card h3{margin-bottom:8px}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fila.sp{justify-content:space-between}
+.btn{border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:9px 14px;min-height:42px;cursor:pointer;font-weight:500}
+.btn:hover{background:var(--pri-soft)}
+.btn.pri{background:var(--pri);color:var(--pri-tx);border-color:var(--pri)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.per{color:var(--err);border-color:var(--err-soft)}
+.btn.peq{padding:5px 10px;min-height:34px;font-size:.85rem}
+.btn[disabled]{opacity:.55;cursor:default}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.chip{border:1px solid var(--bd);background:var(--card);border-radius:99px;padding:6px 13px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:36px}
+.chip[aria-pressed=true]{background:var(--pri);color:var(--pri-tx);border-color:var(--pri)}
+.chip.inativo{opacity:.6}
+.pt-cor{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+.tag{display:inline-block;border-radius:99px;padding:2px 9px;font-size:.75rem;background:var(--pri-soft);color:var(--pri);font-weight:600;white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.warn{background:var(--warn-soft);color:var(--warn)}.tag.err{background:var(--err-soft);color:var(--err)}
+.vazio{color:var(--mut);padding:10px 2px;font-size:.95rem}
+.lista{list-style:none;margin:0;padding:0}
+.lista>li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--bd)}
+.lista>li:first-child{border-top:0}
+.lista .corpo{flex:1;min-width:0}
+.lista .tit{overflow-wrap:anywhere}
+.feito .tit{text-decoration:line-through;color:var(--mut)}
+.chk{width:28px;height:28px;flex:none;accent-color:var(--pri);margin-top:1px;cursor:pointer}
+.sec-t{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:14px 0 4px;font-weight:600}
+
+/* ---------- formulários e janelas ---------- */
+.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:11px}
+.fld>span{font-size:.85rem;color:var(--mut)}
+.fld input,.fld select,.fld textarea,.inl input,.inl select{border:1px solid var(--bd);background:var(--bg);border-radius:10px;padding:10px 11px;min-height:44px;width:100%}
+.fld input[type=color]{padding:3px;min-height:44px}
+.fld.chkf{flex-direction:row;align-items:center;gap:10px}
+.fld.chkf input{width:22px;height:22px;min-height:0;accent-color:var(--pri)}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inl{display:flex;gap:8px;flex-wrap:wrap}.inl>*{flex:1 1 120px}.inl .btn{flex:0 0 auto}
+#modal{position:fixed;inset:0;z-index:50;background:rgba(10,8,30,.5);display:flex;align-items:flex-end;justify-content:center;padding:0}
+#modal .jan{background:var(--card);width:100%;max-width:560px;max-height:92dvh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+@media (min-width:700px){#modal{align-items:center;padding:20px}#modal .jan{border-radius:18px}}
+.acoes{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+.acoes .esq{margin-right:auto}
+#toasts{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + 14px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;padding:0 12px}
+@media (min-width:900px){#toasts{bottom:20px}}
+.toast{pointer-events:auto;background:#24223a;color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:520px;display:flex;gap:12px;align-items:center}
+.toast.err{background:#991b1b}.toast.ok{background:#166534}
+.toast button{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;font-weight:600}
+
+/* ---------- ecrãs de entrada ---------- */
+.entrada{max-width:440px;margin:0 auto;padding:28px 16px 40px}
+.entrada .logo{text-align:center}.entrada .logo img{width:96px;height:96px;border-radius:22px;box-shadow:var(--sh)}.marca img{width:26px;height:26px;border-radius:7px;vertical-align:-7px;margin-right:6px}
+.entrada h1{text-align:center;margin:6px 0 4px}
+.entrada p.mut{text-align:center;margin:0 0 18px}
+.cod{font:700 2rem/1.1 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-align:center;padding:14px;background:var(--pri-soft);border-radius:14px;margin:10px 0;user-select:all}
+.sep{display:flex;align-items:center;gap:10px;color:var(--mut);margin:16px 0;font-size:.85rem}
+.sep:before,.sep:after{content:"";flex:1;border-top:1px solid var(--bd)}
+
+/* ---------- horário ---------- */
+.dias-tab{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
+.dias-tab button{flex:1;min-width:48px;border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:8px 4px;cursor:pointer}
+.dias-tab button[aria-pressed=true]{background:var(--pri);color:var(--pri-tx);border-color:var(--pri)}
+.dias-tab button.hoje{font-weight:700;border-color:var(--pri)}
+.semana{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.semana .dia{display:none}.semana .dia.sel{display:block}
+@media (min-width:900px){.semana{grid-template-columns:repeat(7,minmax(0,1fr))}.semana .dia{display:block}.dias-tab{display:none}}
+.dia h3{font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-bottom:6px}
+.dia.hoje h3{color:var(--pri)}
+.bloco{display:block;width:100%;text-align:left;border:1px solid var(--bd);border-left:5px solid var(--c,var(--pri));background:var(--card);border-radius:10px;padding:8px 10px;margin-bottom:8px;cursor:pointer}
+.bloco .h{font-size:.8rem;color:var(--mut);font-variant-numeric:tabular-nums}
+.bloco .t{font-weight:600;overflow-wrap:anywhere}
+.bloco .m{font-size:.82rem;color:var(--mut)}
+.bloco.cancelado .t{text-decoration:line-through;color:var(--mut)}
+.alt{font-size:.8rem;border-radius:8px;padding:3px 8px;margin-top:4px;background:var(--warn-soft);color:var(--warn);display:inline-block}
+.hoje-linha{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--bd)}
+.hoje-linha:first-of-type{border-top:0}
+.hoje-linha .h{width:92px;flex:none;font-size:.85rem;color:var(--mut);font-variant-numeric:tabular-nums}
+.barra{height:6px;border-radius:99px;background:var(--bd);overflow:hidden}
+.faixa{border-left:5px solid var(--c,var(--pri));padding-left:10px}
+.aviso{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.aviso button{margin-left:8px}
+.risca{text-decoration:line-through}
+details.card>summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:30px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary:after{content:"▾";color:var(--mut)}
+details.card[open]>summary:after{content:"▴"}
+details.card[open]>summary{margin-bottom:8px}
+@media print{#nav,#toasts,.btn{display:none!important}}
+
+/* ---------- impressão ---------- */
+#print{display:none}
+@media print{
+  body>*:not(#print){display:none!important}
+  html,body{background:#fff!important;color:#000!important}
+  #print{display:block;font:12px/1.35 system-ui,Arial,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #print h1{font-size:20px;margin:0 0 2px}#print h2{font-size:14px;margin:14px 0 4px;border-bottom:1px solid #999;padding-bottom:2px}
+  #print .p-sub{color:#444;margin-bottom:8px}
+  #print .p-pag{page-break-after:always}#print .p-pag:last-child{page-break-after:auto}
+  #print table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:8px}
+  #print th,#print td{border:1px solid #888;padding:4px 5px;vertical-align:top;font-size:11px}
+  #print th{background:#eee;font-size:12px}
+  #print .p-bl{border-left:4px solid var(--c,#0f766e);padding:2px 0 2px 5px;margin-bottom:5px;break-inside:avoid}
+  #print .p-bl b{display:block}
+  #print .p-it{padding:5px 0;border-bottom:1px dotted #bbb;break-inside:avoid;font-size:14px}
+  #print .p-box{display:inline-block;width:15px;height:15px;border:2px solid #000;margin-right:9px;vertical-align:-3px;text-align:center;line-height:13px;font-size:14px;font-weight:700}
+  #print .on{color:#555;text-decoration:line-through}
+  #print textarea{display:none}
+}
+
+/* ---------- ajuda e introdução ---------- */
+.intro{text-align:center;padding:4px 2px}.intro .ic{font-size:3.2rem;line-height:1.1}.intro h2{margin:.4em 0 .3em}.intro p{margin:.3em 0 1em;text-align:left;font-size:1.02rem}
+.pontos{display:flex;gap:6px;justify-content:center;margin:6px 0 14px}.pontos span{width:8px;height:8px;border-radius:50%;background:var(--bd)}.pontos span.on{background:var(--pri);width:22px;border-radius:99px}
+details.ajuda{border-top:1px solid var(--bd);padding:2px 0}details.ajuda summary{padding:10px 2px;font-weight:600;cursor:pointer}
+.ajcorpo{padding:0 4px 12px;font-size:.95rem}.ajcorpo ol,.ajcorpo ul{padding-left:1.2em;margin:.3em 0}.ajcorpo li{margin:.35em 0}
+.ajtab{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:8px}.ajtab th,.ajtab td{border:1px solid var(--bd);padding:5px 6px;text-align:center}.ajtab td:first-child{text-align:left;font-weight:600}.ajtab th{background:var(--pri-soft)}
+
+/* ---------- ícones ---------- */
+.av{display:inline-flex;align-items:center;justify-content:center;width:1.55em;height:1.55em;border-radius:50%;background:var(--c,var(--pri));color:#fff;font-size:.85em;font-weight:700;vertical-align:middle;line-height:1;margin-right:2px}
+.icones{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:230px;overflow-y:auto;padding:4px;border:1px solid var(--bd);border-radius:12px}.ic-g{flex:0 0 100%;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin-top:4px}.icones button:last-child{width:auto;padding:0 12px;font-size:.85rem}.icones button{width:40px;height:40px;border:1px solid var(--bd);background:var(--card);border-radius:10px;font-size:1.3rem;cursor:pointer;padding:0}.icones button:hover{background:var(--pri-soft)}
+
+.cols{column-gap:22px}.cat-bloco{break-inside:avoid;margin-bottom:6px}
+@media (min-width:700px){.cols{column-count:2}}
+@media (min-width:1500px){.cols{column-count:3}}
+.cols .sec-t{margin-top:0;padding-top:0}.cat-bloco{margin-bottom:14px}
+
+.versao{display:none}
+@media (min-width:900px){.versao{display:block;margin-top:auto;padding:12px 14px;font-size:.72rem;color:var(--mut)}}
+
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:24px;text-align:center">A carregar…</p></div>
+<script>
+/* Se preferires, preenche aqui o endereço e a chave pública do teu projeto Supabase
+   (Project Settings → API). Se deixares vazio, a app pede-os no primeiro arranque. */
+window.APP_CONFIG = { url: "", key: "" };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* =========================================================
+   APP DA FAMÍLIA — núcleo: estado, utilitários, autenticação, dados
+   ========================================================= */
+'use strict';
+const DIAS = ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+const DIAS_LONGO = ['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo'];
+const CATEGORIAS = ['Frescos','Padaria','Talho e peixe','Mercearia','Limpeza','Higiene','Outros'];
+const PAPEIS = {principal:'Principal',adulto:'Adulto',filho:'Filho',convidado:'Convidado'};
+const TIPOS_HORARIO = {escolar:'Horário escolar',atividade:'Atividade (futebol, explicações…)',estudo:'Estudo',outro:'Outro'};
+const TIPOS_TESTE = {teste:'Teste',ficha:'Ficha de avaliação',trabalho:'Trabalho',apresentacao:'Apresentação',exame:'Exame',outro:'Outro'};
+const TABELAS = ['criancas','disciplinas','horarios','blocos_horario','alteracoes_dia','atividades','tpc','testes',
+  'pedidos_alteracao','listas_compras','itens_compra','tarefas','eventos','notas','membros','codigos_convite'];
+const APAGAR_ADULTO = ['itens_compra','tarefas','eventos','notas','tpc','testes','listas_compras'];
+const CFG_KEY = 'familia_cfg_v1', FAM_KEY = 'familia_atual_v1';
+
+const S = {
+  sb:null, user:null, anon:false, memberships:[], me:null, fam:null, famNome:'', d:{}, carregado:false,
+  ui:{tab:'hoje', off:0, hCrianca:null, hHorario:null, hDia:null, eTab:'tpc', eCrianca:null, secAberta:'', verHist:false},
+  canal:null, timer:null, pend:null
+};
+
+/* ---------- utilitários ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const isoDate = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hoje = () => isoDate(new Date());
+const parseD = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const addDias = (d, n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const dow = d => (d.getDay()+6)%7 + 1;                       // 1=segunda … 7=domingo
+const hh = t => t ? String(t).slice(0,5) : '';
+const diasAte = ds => Math.round((parseD(ds) - parseD(hoje())) / 86400000);
+const fmtData = (ds, opts={weekday:'short', day:'numeric', month:'short'}) => parseD(ds).toLocaleDateString('pt-PT', opts);
+const fmtDataLonga = ds => { const s = fmtData(ds, {weekday:'long', day:'numeric', month:'long'}); return s.charAt(0).toUpperCase()+s.slice(1); };
+const contagem = n => n < 0 ? 'já passou' : n === 0 ? 'hoje' : n === 1 ? 'amanhã' : `em ${n} dias`;
+const codigoBonito = c => c && c.length === 8 ? c.slice(0,4)+'-'+c.slice(4) : c;
+const porPrazo = (a,b) => (a.prazo||'9999') < (b.prazo||'9999') ? -1 : (a.prazo||'9999') > (b.prazo||'9999') ? 1 : 0;
+
+const papel = () => S.me?.papel;
+const ehPrincipal = () => papel() === 'principal';
+const ehPais = () => papel() === 'principal' || papel() === 'adulto';
+const ehFilho = () => papel() === 'filho';
+const podeHorarios = () => ehPrincipal() || (papel()==='adulto' && !!S.me.pode_editar_horarios);
+const podeApagar = t => ehPrincipal() || (papel()==='adulto' && APAGAR_ADULTO.includes(t));
+const ativos = t => (S.d[t]||[]).filter(x => !x.apagado_em);
+const criancas = () => ativos('criancas');
+const crianca = id => (S.d.criancas||[]).find(c => c.id === id);
+const VERSAO = '1.0', VERSAO_DATA = '2026-12-01';
+const ICONES = [
+  ['Pessoas', ['👶','🧒','👦','👧','🧑','👱','👱‍♀️','👨','👩','🧔','👨‍🦰','👩‍🦰','👨‍🦱','👩‍🦱','👨‍🦳','👩‍🦳','👨‍🦲','👩‍🦲','🧓','👴','👵','🙂','😀','😎','🤓','🥳','😇','🤠']],
+  ['Famílias', ['👨‍👩‍👧','👨‍👩‍👦','👨‍👩‍👧‍👦','👩‍👧','👨‍👦','👪','🧑‍🤝‍🧑']],
+  ['Profissões e fantasia', ['👨‍🎓','👩‍🎓','🧑‍🏫','🧑‍⚕️','🧑‍🍳','🧑‍🎨','🧑‍🚀','🦸','🧙','🧚','🧜','🥷','🤴','👸','🎅','🤶']],
+  ['Animais', ['🦊','🐼','🦁','🐯','🐸','🐵','🦄','🐙','🐶','🐱','🐰','🐻','🐨','🐧','🦉','🦋','🐢','🐬']],
+  ['Desporto e hobbies', ['⚽','🏀','🏐','🎾','🏊','🚴','💃','🩰','🥋','🎨','🎸','🎹','📚','🎮','🚀','🌈','🌻','⭐','🏠','☕']]
+];
+const avatar = (x, cor) => `<span class="av" style="--c:${esc(cor || x?.cor || '#0f766e')}" aria-hidden="true">${x?.icone ? esc(x.icone) : esc((x?.nome || '?').trim().charAt(0).toUpperCase())}</span>`;
+const nomeMembro = uid => (S.d.membros||[]).find(m => m.user_id === uid)?.nome || '';
+const corCrianca = id => crianca(id)?.cor || '#0f766e';
+
+function msgErro(e){
+  const m = (e && (e.message || e.error_description || e)) + '';
+  if (/row-level security|permission denied|42501|Só o principal|Só podes|Sem permissão|pelo menos um principal|concluída/i.test(m)) {
+    const claro = m.match(/(Só o principal[^.]*\.|Só podes[^.]*\.|Sem permissão\.|A família precisa[^.]*\.|Compra já concluída\.)/);
+    return claro ? claro[1] : 'Não tens permissão para fazer isto.';
+  }
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Sem ligação à internet. Tenta outra vez.';
+  if (/Invalid login credentials/i.test(m)) return 'Email ou palavra-passe incorretos.';
+  if (/Email not confirmed/i.test(m)) return 'Ainda falta confirmares o email (vê a tua caixa de entrada).';
+  if (/User already registered/i.test(m)) return 'Este email já tem conta. Escolhe "Entrar".';
+  if (/Anonymous sign-ins are disabled/i.test(m)) return 'O login por código ainda não está ativo. O principal tem de ativar "Anonymous sign-ins" no Supabase.';
+  if (/Password should be at least/i.test(m)) return 'A palavra-passe precisa de pelo menos 6 caracteres.';
+  if (/rate limit|too many/i.test(m)) return 'Demasiados pedidos. Espera um pouco e tenta de novo.';
+  return m.length > 140 ? 'Ocorreu um erro. Tenta outra vez.' : m;
+}
+
+async function run(p){ const r = await p; if (r.error) throw r.error; return r.data; }
+async function atualiza(tabela, id, obj){            // update que falha se o RLS bloquear (0 linhas)
+  const d = await run(S.sb.from(tabela).update(obj).eq('id', id).select());
+  if (!d || !d.length) throw new Error('Sem permissão para esta alteração.');
+  return d[0];
+}
+
+/* ---------- avisos e janelas ---------- */
+function toast(msg, tipo='', acao){
+  const box = $('#toasts'); if (!box) return;
+  const el = document.createElement('div'); el.className = 'toast ' + tipo; el.setAttribute('role','status');
+  el.innerHTML = `<span>${esc(msg)}</span>` + (acao ? `<button type="button">${esc(acao.rotulo)}</button>` : '');
+  if (acao) el.querySelector('button').onclick = () => { el.remove(); acao.fn(); };
+  box.appendChild(el); setTimeout(() => el.remove(), acao ? 7000 : 3800);
+}
+function abrirModal(html){
+  let m = $('#modal'); if (!m) { m = document.createElement('div'); m.id = 'modal'; document.body.appendChild(m); }
+  m.innerHTML = `<div class="jan" role="dialog" aria-modal="true">${html}</div>`;
+  m.onclick = e => { if (e.target === m) fecharModal(); };
+  const f = m.querySelector('input:not([type=hidden]),select,textarea'); if (f && matchMedia('(min-width:700px)').matches) f.focus();
+}
+function fecharModal(){ $('#modal')?.remove(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal(); });
+function confirmar(msg, rotulo='Confirmar', perigo=false){
+  return new Promise(res => {
+    abrirModal(`<h2>${esc(msg)}</h2><div class="acoes"><button class="btn" data-act="nao">Cancelar</button>
+      <button class="btn ${perigo?'per':'pri'}" data-act="sim">${esc(rotulo)}</button></div>`);
+    const m = $('#modal'); m.onclick = e => { const a = e.target.closest('[data-act]')?.dataset.act;
+      if (a === 'sim') { fecharModal(); res(true); } else if (a === 'nao' || e.target === m) { fecharModal(); res(false); } };
+  });
+}
+
+function campoHTML(f){
+  const id = 'f_' + f.name, v = f.value ?? '', req = f.required ? 'required' : '';
+  const nome = `name="${esc(f.name)}" id="${id}"`;
+  if (f.type === 'checkbox') return `<label class="fld chkf"><input type="checkbox" ${nome} ${v?'checked':''}><span>${esc(f.label)}</span></label>`;
+  if (f.type === 'icone') return `<div class="fld"><span>${esc(f.label)}</span><input type="text" ${nome} value="${esc(v)}" maxlength="16" placeholder="Escolhe um ou escreve um emoji" autocomplete="off">
+    <div class="icones">${ICONES.map(([g, l]) => `<div class="ic-g">${esc(g)}</div>${l.map(e => `<button type="button" data-act="pick-icone" data-v="${e}" aria-label="${e}">${e}</button>`).join('')}`).join('')}<div class="ic-g"></div><button type="button" data-act="pick-icone" data-v="" aria-label="Sem ícone">✕ Sem ícone</button></div></div>`;
+  let ctl;
+  if (f.type === 'textarea') ctl = `<textarea ${nome} rows="3" ${f.max?`maxlength="${f.max}"`:''} ${req}>${esc(v)}</textarea>`;
+  else if (f.type === 'select') ctl = `<select ${nome} ${req}>${(f.options||[]).map(o => `<option value="${esc(o.v)}" ${String(o.v)===String(v)?'selected':''}>${esc(o.l)}</option>`).join('')}</select>`;
+  else ctl = `<input type="${f.type||'text'}" ${nome} value="${esc(v)}" ${req} ${f.max?`maxlength="${f.max}"`:''} ${f.min!==undefined?`min="${f.min}"`:''} ${f.maxv!==undefined?`max="${f.maxv}"`:''} ${f.step?`step="${f.step}"`:''} ${f.ph?`placeholder="${esc(f.ph)}"`:''} ${f.auto?`autocomplete="${f.auto}"`:''}>`;
+  return `<label class="fld ${f.cls||''}"><span>${esc(f.label)}${f.required?' *':''}</span>${ctl}</label>`;
+}
+function formHTML(fields){
+  let out = '', i = 0;
+  while (i < fields.length) {
+    const f = fields[i];
+    if (f.par && fields[i+1]) { out += `<div class="dupla">${campoHTML(f)}${campoHTML(fields[i+1])}</div>`; i += 2; }
+    else { out += campoHTML(f); i++; }
+  }
+  return out;
+}
+function lerForm(form, fields){
+  const o = {};
+  for (const f of fields) {
+    const el = form.elements[f.name]; if (!el) continue;
+    if (f.type === 'checkbox') o[f.name] = el.checked;
+    else { let v = (el.value ?? '').trim(); o[f.name] = v === '' ? null : (f.type === 'number' ? Number(v) : v); }
+  }
+  return o;
+}
+function abrirForm({titulo, fields, rotulo='Guardar', aoGuardar, extra='', aviso=''}){
+  abrirModal(`<form id="mform" novalidate><h2>${esc(titulo)}</h2>${aviso?`<p class="mut peq">${aviso}</p>`:''}
+    ${formHTML(fields)}<div class="acoes">${extra}<button type="button" class="btn" data-act="fechar">Cancelar</button>
+    <button class="btn pri" type="submit">${esc(rotulo)}</button></div></form>`);
+  const form = $('#mform');
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const b = form.querySelector('[type=submit]'); b.disabled = true;
+    try { const ok = await aoGuardar(lerForm(form, fields), form); if (ok !== false) fecharModal(); }
+    catch (err) { toast(msgErro(err), 'err'); b.disabled = false; }
+  };
+  return form;
+}
+
+/* ---------- configuração e arranque ---------- */
+function getCfg(){
+  const w = window.APP_CONFIG || {};
+  if (w.url && w.key) return w;
+  try { return JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); } catch { return null; }
+}
+
+async function boot(){
+  const cfg = getCfg();
+  if (!cfg) return ecraConfig();
+  if (!window.supabase) return ecraErro('Não foi possível carregar a aplicação. Verifica a ligação à internet e volta a abrir.');
+  S.sb = window.supabase.createClient(cfg.url, cfg.key, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}});
+  S.sb.auth.onAuthStateChange((ev, sess) => {
+    if (ev === 'SIGNED_OUT') { limpaEstado(); ecraEntrada(); }
+    else if (ev === 'SIGNED_IN' && sess && (!S.user || S.user.id !== sess.user.id)) { S.user = sess.user; setTimeout(depoisLogin, 0); }
+  });
+  let sess = null;
+  try { sess = (await S.sb.auth.getSession()).data.session; } catch (e) { return ecraErro(msgErro(e)); }
+  if (sess) { S.user = sess.user; await depoisLogin(); } else ecraEntrada();
+}
+
+function limpaEstado(){
+  if (S.canal) { try { S.sb.removeChannel(S.canal); } catch {} S.canal = null; }
+  clearInterval(S.timer); clearTimeout(S.pend);
+  Object.assign(S, {user:null, memberships:[], me:null, fam:null, famNome:'', d:{}, carregado:false});
+}
+
+async function depoisLogin(){
+  try {
+    S.anon = !!(S.user && (S.user.is_anonymous || (S.user.app_metadata?.provider === 'anonymous')));
+    const ms = await run(S.sb.from('membros').select('*, familias(nome)').eq('user_id', S.user.id));
+    S.memberships = ms;
+    const validos = ms.filter(m => m.estado !== 'removido');
+    if (!validos.length) return ms.length ? ecraRemovido() : ecraSemFamilia();
+    const guardada = localStorage.getItem(FAM_KEY);
+    const ativo = validos.find(m => m.estado === 'ativo' && m.familia_id === guardada) || validos.find(m => m.estado === 'ativo');
+    if (!ativo) return ecraPendente(validos[0]);
+    await entrarFamilia(ativo);
+  } catch (e) { ecraErro(msgErro(e)); }
+}
+
+async function entrarFamilia(m){
+  S.me = m; S.fam = m.familia_id; S.famNome = m.familias?.nome || 'Família';
+  localStorage.setItem(FAM_KEY, S.fam);
+  await carregarTudo();
+  ligarTempoReal();
+  S.ui.eCrianca = null; S.ui.hCrianca = null; S.ui.hHorario = null;
+  render();
+  if (typeof mostrarIntroSeNovo === 'function') mostrarIntroSeNovo();
+  if (typeof verificarVersao === 'function') setTimeout(() => verificarVersao(true), 4000);
+}
+
+/* ---------- dados ---------- */
+async function carregarTabela(t){
+  const f = S.fam; let q = S.sb.from(t).select('*').eq('familia_id', f);
+  if (t === 'itens_compra') q = q.is('concluido_em', null).limit(800);
+  else if (t === 'tpc' || t === 'testes') q = q.order('criado_em', {ascending:false}).limit(600);
+  else q = q.limit(1500);
+  S.d[t] = await run(q);
+  if (t === 'codigos_convite' && !ehPrincipal()) S.d[t] = [];
+}
+async function carregarTudo(){
+  await Promise.all(TABELAS.map(carregarTabela));
+  // o membro atual pode ter mudado de permissões
+  const eu = (S.d.membros||[]).find(m => m.user_id === S.user.id);
+  if (eu) { if (eu.estado !== 'ativo') return depoisLogin(); S.me = {...S.me, ...eu}; }
+  S.carregado = true;
+}
+async function recarregar(t){
+  try {
+    await carregarTabela(t);
+    if (t === 'membros') {
+      const eu = S.d.membros.find(m => m.user_id === S.user.id);
+      if (eu && eu.estado !== 'ativo') return depoisLogin();
+      if (eu) S.me = {...S.me, ...eu};
+    }
+    render(true);
+  } catch (e) { /* silencioso: tenta no próximo ciclo */ }
+}
+let _fila = new Set(), _tm = null;
+function agendaReload(t){ _fila.add(t); clearTimeout(_tm); _tm = setTimeout(async () => { const l = [..._fila]; _fila.clear(); for (const x of l) await recarregar(x); }, 250); }
+
+function ligarTempoReal(){
+  if (S.canal) { try { S.sb.removeChannel(S.canal); } catch {} }
+  try {
+    let ch = S.sb.channel('fam-' + S.fam);
+    for (const t of TABELAS) ch = ch.on('postgres_changes', {event:'*', schema:'public', table:t, filter:`familia_id=eq.${S.fam}`}, () => agendaReload(t));
+    S.canal = ch.subscribe();
+  } catch {}
+  clearInterval(S.timer);
+  S.timer = setInterval(() => { if (!document.hidden && S.carregado && !$('#modal')) carregarTudo().then(() => render(true)).catch(()=>{}); }, 60000);
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && S.carregado && S.sb) carregarTudo().then(() => render(true)).catch(()=>{});
+});
+
+/* ---------- autenticação ---------- */
+async function entrarPrincipal(email, pass){
+  const d = await run(S.sb.auth.signInWithPassword({email, password: pass}));
+  S.user = d.user; await depoisLogin();
+}
+async function registarPrincipal(email, pass){
+  const d = await run(S.sb.auth.signUp({email, password: pass}));
+  if (!d.session) return 'confirmar';
+  S.user = d.user; await depoisLogin(); return 'ok';
+}
+async function entrarComCodigo(nome, codigo){
+  if (!S.user) { const d = await run(S.sb.auth.signInAnonymously()); S.user = d.user; }
+  const r = await run(S.sb.rpc('entrar_com_codigo', {p_codigo: codigo, p_nome: nome}));
+  if (!r.ok) {
+    const m = {codigo_invalido:'Código inválido, expirado ou já usado. Pede um novo ao principal.',
+      demasiadas_tentativas:'Demasiadas tentativas. Espera 15 minutos e tenta de novo.',
+      nome_invalido:'Escreve o teu nome.', acesso_removido:'O teu acesso a esta família foi removido.',
+      sessao_invalida:'Sessão inválida. Tenta outra vez.'}[r.erro];
+    throw new Error(m || 'Não foi possível entrar.');
+  }
+  await depoisLogin();
+}
+async function criarFamilia(nomeFam, meuNome){
+  const id = await run(S.sb.rpc('criar_familia', {p_nome: nomeFam, p_meu_nome: meuNome}));
+  localStorage.setItem(FAM_KEY, id); await depoisLogin();
+}
+async function sair(){
+  if (S.anon && !(await confirmar('Se saíres, vais precisar de um novo código para voltar. Sair mesmo?', 'Sair', true))) return;
+  await S.sb.auth.signOut(); limpaEstado(); ecraEntrada();
+}
+
+/* ---------- lógica do horário ---------- */
+function horarioAtivoNoDia(h, ds){
+  return h.ativo && !h.apagado_em && (!h.valido_de || h.valido_de <= ds) && (!h.valido_ate || h.valido_ate >= ds);
+}
+function alteracaoDe(blocoId, ds){ return (S.d.alteracoes_dia||[]).find(a => a.bloco_id === blocoId && a.data === ds && !a.apagado_em); }
+function blocosDoDia(cid, ds){
+  const d = dow(parseD(ds));
+  const hs = ativos('horarios').filter(h => (h.crianca_id === cid || h.crianca_id === null) && horarioAtivoNoDia(h, ds));
+  const ids = new Set(hs.map(h => h.id));
+  return ativos('blocos_horario').filter(b => ids.has(b.horario_id) && b.dia_semana === d)
+    .map(b => ({b, h: hs.find(h => h.id === b.horario_id), alt: alteracaoDe(b.id, ds)}))
+    .sort((x,y) => hh(x.b.hora_inicio) < hh(y.b.hora_inicio) ? -1 : 1);
+}
+function materialDoDia(cid, ds){
+  const out = [];
+  for (const {b, h, alt} of blocosDoDia(cid, ds)) {
+    if (alt?.tipo === 'suprimida') continue;
+    if (b.material) out.push({texto:b.material, de:b.titulo});
+    const at = ativos('atividades').find(a => a.horario_id === h.id);
+    if (at?.equipamento && !out.some(o => o.de === h.nome)) out.push({texto:at.equipamento, de:h.nome});
+  }
+  return out;
+}
+function sobrepoe(horarioId, dia, ini, fim, ignorarId){
+  return ativos('blocos_horario').some(b => b.horario_id === horarioId && b.dia_semana === dia && b.id !== ignorarId
+    && hh(b.hora_inicio) < fim && hh(b.hora_fim) > ini);
+}
+function proximaData(ev){            // eventos anuais: próxima ocorrência
+  if (!ev.anual) return ev.data;
+  const h = new Date(), d = parseD(ev.data);
+  let x = new Date(h.getFullYear(), d.getMonth(), d.getDate());
+  if (isoDate(x) < hoje()) x = new Date(h.getFullYear()+1, d.getMonth(), d.getDate());
+  return isoDate(x);
+}
+
+
+/* ---------- versão e atualizações ---------- */
+const fmtVersao = () => `v${VERSAO}`;
+const dataVersao = () => 'Versão de ' + VERSAO_DATA.split('-').reverse().join('/');
+async function versaoNoServidor(){
+  const r = await fetch('./index.html?v=' + Date.now(), {cache:'no-store'});
+  if (!r.ok) throw new Error('sem resposta');
+  const m = (await r.text()).match(/const VERSAO = '([^']+)'/);
+  return m ? m[1] : null;
+}
+async function aplicarAtualizacao(){
+  try { const rs = await navigator.serviceWorker?.getRegistrations?.(); for (const r of rs || []) await r.unregister(); } catch {}
+  try { for (const k of await caches.keys()) await caches.delete(k); } catch {}
+  location.reload();
+}
+async function verificarVersao(silencioso){
+  try {
+    const v = await versaoNoServidor();
+    if (v && v !== VERSAO) {
+      toast(`Há uma versão nova (${v}).`, 'ok', {rotulo:'Atualizar', fn: aplicarAtualizacao});
+      if (!silencioso) { fecharModal(); }
+      return true;
+    }
+    if (!silencioso) toast(`Já tens a versão mais recente (${VERSAO}).`, 'ok');
+  } catch { if (!silencioso) toast('Não foi possível verificar agora (sem ligação?).', 'err'); }
+  return false;
+}
+
+/* =========================================================
+   APP DA FAMÍLIA — ecrãs
+   ========================================================= */
+const app = () => $('#app');
+
+/* ---------- ecrãs de entrada ---------- */
+function moldura(inner){ return `<div class="entrada"><div class="logo"><img src="icon-192.png" alt="Em Família"></div>${inner}<div id="toasts" aria-live="polite"></div></div>`; }
+function ecraErro(msg){
+  app().innerHTML = moldura(`<h1>Ups…</h1><p class="mut">${esc(msg)}</p><div class="fila" style="justify-content:center">
+    <button class="btn pri" data-act="recarregar-pagina">Tentar outra vez</button></div>`);
+}
+function ecraConfig(){
+  app().innerHTML = moldura(`<h1>Configuração inicial</h1><p class="mut">Cola aqui os dados do teu projeto Supabase (Project Settings → API).</p>
+    <form data-submit="guardar-cfg"><label class="fld"><span>Project URL</span><input name="url" required placeholder="https://xxxx.supabase.co" autocomplete="off"></label>
+    <label class="fld"><span>Chave pública (publishable / anon)</span><input name="key" required autocomplete="off"></label>
+    <button class="btn pri" style="width:100%">Guardar</button></form>`);
+}
+function ecraEntrada(){
+  app().innerHTML = moldura(`<h1>Em Família</h1><p class="mut">Horários, estudo, compras e lembretes — tudo num só lugar.</p>
+    <div class="card"><h2>Tenho um código</h2><p class="mut peq" style="margin-top:-4px">Para filhos, avós e outros familiares. O principal dá-te o código.</p>
+      <form data-submit="entrar-codigo"><label class="fld"><span>O teu nome</span><input name="nome" required maxlength="60" autocomplete="given-name"></label>
+      <label class="fld"><span>Código</span><input name="codigo" required maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="XXXX-XXXX" style="text-transform:uppercase;letter-spacing:.1em"></label>
+      <button class="btn pri" style="width:100%">Entrar com o código</button></form></div>
+    <div class="sep">ou</div>
+    <div class="card"><h2>Sou o principal</h2><p class="mut peq" style="margin-top:-4px">Quem cria a família e a gere.</p>
+      <form data-submit="entrar-principal"><label class="fld"><span>Email</span><input name="email" type="email" required autocomplete="email"></label>
+      <label class="fld"><span>Palavra-passe</span><input name="pass" type="password" required minlength="6" autocomplete="current-password"></label>
+      <div class="fila"><button class="btn pri" style="flex:1" name="modo" value="entrar">Entrar</button><button class="btn" style="flex:1" name="modo" value="criar">Criar conta</button></div></form></div><p class="mut peq centro">${esc(fmtVersao())}</p>`);
+}
+function ecraSemFamilia(){
+  const criar = !S.anon ? `<div class="card"><h2>Criar a minha família</h2>
+    <form data-submit="criar-familia"><label class="fld"><span>Nome da família</span><input name="familia" required maxlength="80" placeholder="Ex.: Família Gonçalves"></label>
+    <label class="fld"><span>O teu nome</span><input name="nome" required maxlength="60"></label>
+    <button class="btn pri" style="width:100%">Criar família</button></form></div><div class="sep">ou</div>` : '';
+  app().innerHTML = moldura(`<h1>Bem-vindo</h1><p class="mut">${S.anon ? 'Escreve o código que o principal te deu.' : 'Ainda não estás em nenhuma família.'}</p>${criar}
+    <div class="card"><h2>Tenho um código</h2><form data-submit="entrar-codigo"><label class="fld"><span>O teu nome</span><input name="nome" required maxlength="60"></label>
+    <label class="fld"><span>Código</span><input name="codigo" required maxlength="12" autocapitalize="characters" placeholder="XXXX-XXXX" style="text-transform:uppercase;letter-spacing:.1em"></label>
+    <button class="btn pri" style="width:100%">Entrar</button></form></div>
+    <p class="centro"><button class="btn peq" data-act="sair">Sair</button></p>`);
+}
+function ecraPendente(m){
+  app().innerHTML = moldura(`<h1>Pedido enviado</h1><p class="mut">Já pedimos ao principal da família <b>${esc(m.familias?.nome || '')}</b> para te aprovar.<br>Esta página atualiza sozinha quando ele aceitar.</p>
+    <div class="fila" style="justify-content:center"><button class="btn" data-act="verificar-pendente">Verificar agora</button><button class="btn" data-act="sair">Sair</button></div>`);
+  clearTimeout(S.pend); S.pend = setTimeout(function tick(){ if (!$('[data-act=verificar-pendente]')) return; depoisLogin().then(() => { if ($('[data-act=verificar-pendente]')) S.pend = setTimeout(tick, 6000); }); }, 6000);
+}
+function ecraRemovido(){
+  app().innerHTML = moldura(`<h1>Sem acesso</h1><p class="mut">O teu acesso a esta família foi removido. Se foi engano, pede um novo código ao principal.</p>
+    <div class="fila" style="justify-content:center"><button class="btn" data-act="sair">Sair</button></div>`);
+}
+
+/* ---------- estrutura principal ---------- */
+function pendencias(){
+  const o = {estudo:0, familia:0};
+  if (ehPais()) {
+    o.estudo = ativos('tpc').filter(t => t.estado === 'por_confirmar').length + ativos('testes').filter(t => t.estado === 'por_confirmar').length;
+    o.familia = (S.d.pedidos_alteracao||[]).filter(p => p.estado === 'pendente').length;
+    if (ehPrincipal()) o.familia += (S.d.membros||[]).filter(m => m.estado === 'pendente').length;
+  }
+  return o;
+}
+function guardaFoco(){
+  const a = document.activeElement;
+  if (a && a.dataset && a.dataset.keep && app().contains(a)) return {k:a.dataset.keep, v:a.value, s:a.selectionStart, e:a.selectionEnd};
+  return null;
+}
+function restauraFoco(f){
+  if (!f) return; const el = $(`[data-keep="${f.k}"]`); if (!el) return;
+  el.value = f.v; el.focus(); try { el.setSelectionRange(f.s, f.e); } catch {}
+}
+function render(manterScroll){
+  if (!S.carregado || !S.me) return;
+  const foco = guardaFoco();
+  const y = window.scrollY;
+  const p = pendencias();
+  const abas = [['hoje','🏠','Hoje'],['horarios','📅','Horários'],['estudo','📚','Estudo'],['compras','🛒','Compras'],['familia','👨‍👩‍👧','Família']];
+  const vista = {hoje:vHoje, horarios:vHorarios, estudo:vEstudo, compras:vCompras, familia:vFamilia}[S.ui.tab]();
+  app().innerHTML = `<div id="shell"><nav id="nav" aria-label="Principal"><div class="marca"><img src="icon-192.png" alt="">${esc(S.famNome)}</div>
+    ${abas.map(([k,ic,l]) => `<button data-act="aba" data-aba="${k}" ${S.ui.tab===k?'aria-current="page"':''}><span class="ic" aria-hidden="true">${ic}</span><span>${l}</span>${(k==='estudo'&&p.estudo)||(k==='familia'&&p.familia)?`<span class="pt">${k==='estudo'?p.estudo:p.familia}</span>`:''}</button>`).join('')}<div class="versao" title="${esc(dataVersao())}">${esc(fmtVersao())}</div></nav>
+    <main id="main">${vista}</main></div><div id="toasts" aria-live="polite"></div>`;
+  restauraFoco(foco);
+  if (manterScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
+}
+const cab = (t, sub='', dir='') => `<div class="cab"><div><h1>${esc(t)}</h1>${sub?`<div class="sub">${esc(sub)}</div>`:''}</div>${dir?`<div class="fila">${dir}</div>`:''}</div>`;
+const vazioCriancas = () => `<div class="card vazio">${ehPrincipal() ? 'Ainda não há filhos registados. Vai a <b>Família → Crianças</b> para os acrescentar.' : 'Ainda não há filhos registados. Pede ao principal para os acrescentar.'}
+  ${ehPrincipal() ? '<div style="margin-top:8px"><button class="btn pri" data-act="crianca-nova">＋ Acrescentar criança</button></div>' : ''}</div>`;
+const pt = c => `<span class="pt-cor" style="background:${esc(c)}"></span>`;
+const nomeDisc = id => (S.d.disciplinas||[]).find(d => d.id === id)?.nome || '';
+const discOpts = (cid, vazio='— sem disciplina —') => [{v:'', l:vazio}].concat(ativos('disciplinas').filter(d => d.crianca_id === cid).map(d => ({v:d.id, l:d.nome})));
+const criancaOpts = (comFamilia=false) => (comFamilia ? [{v:'', l:'Toda a família'}] : []).concat(criancas().map(c => ({v:c.id, l:c.nome})));
+
+/* ---------- HOJE ---------- */
+function vHoje(){
+  const d = addDias(new Date(), S.ui.off), ds = isoDate(d), am = isoDate(addDias(d,1));
+  const cs = ehFilho() ? criancas().filter(c => c.id === S.me.crianca_id) : criancas();
+  const titulo = S.ui.off === 0 ? 'Hoje' : S.ui.off === 1 ? 'Amanhã' : S.ui.off === -1 ? 'Ontem' : fmtData(ds);
+  let h = cab(titulo, fmtDataLonga(ds), `<button class="btn" data-act="abrir-ajuda" aria-label="Ajuda">❓</button><button class="btn" data-act="dia-" aria-label="Dia anterior">‹</button><button class="btn" data-act="dia0">Hoje</button><button class="btn" data-act="dia+" aria-label="Dia seguinte">›</button>`);
+  const p = pendencias();
+  if (ehPrincipal() && (S.d.membros||[]).some(m => m.estado === 'pendente')) h += `<div class="aviso">👋 Há ${(S.d.membros).filter(m => m.estado==='pendente').length} pedido(s) de entrada à espera da tua aprovação. <button class="btn peq" data-act="ir" data-aba="familia">Ver</button></div>`;
+  if (p.estudo) h += `<div class="aviso">📝 ${p.estudo} proposta(s) dos filhos para confirmar (TPC/testes). <button class="btn peq" data-act="ir" data-aba="estudo">Ver</button></div>`;
+  h += cs.length ? `<div class="grelha">${cs.map(c => cartaoHoje(c, ds, am)).join('')}</div>` : vazioCriancas();
+  h += cartaoFamiliaHoje();
+  return h;
+}
+function linhaBloco({b, h, alt}, ds){
+  const canc = alt?.tipo === 'suprimida';
+  const at = ativos('atividades').find(a => a.horario_id === h.id);
+  const extra = [b.sala ? 'Sala ' + b.sala : '', b.local || (h.tipo === 'atividade' ? at?.local : '') || ''].filter(Boolean).join(' · ');
+  return `<div class="hoje-linha ${canc?'feito':''}"><div class="h">${hh(b.hora_inicio)}–${hh(b.hora_fim)}</div>
+    <div class="corpo" style="flex:1"><div class="tit">${pt(b.cor || h.cor)} <b>${esc(b.titulo)}</b> ${h.tipo !== 'escolar' ? `<span class="tag">${esc(h.nome)}</span>` : ''}</div>
+    ${extra ? `<div class="mut peq">${esc(extra)}</div>` : ''}
+    ${alt ? `<span class="alt">${alt.tipo==='suprimida'?'Sem aula':alt.tipo==='substituida'?'Substituição':alt.tipo==='sala'?'Sala: '+esc(alt.nova_sala||'?'):'Nota'}${alt.nota?' — '+esc(alt.nota):''}</span>` : ''}
+    ${h.tipo === 'atividade' && at && (at.quem_leva || at.quem_busca) ? `<div class="mut peq">${at.quem_leva?'Leva: '+esc(at.quem_leva):''}${at.quem_leva&&at.quem_busca?' · ':''}${at.quem_busca?'Busca: '+esc(at.quem_busca):''}</div>` : ''}</div></div>`;
+}
+function cartaoHoje(c, ds, am){
+  const bl = blocosDoDia(c.id, ds), mat = materialDoDia(c.id, am);
+  const tp = ativos('tpc').filter(t => t.crianca_id === c.id && t.estado === 'pendente').sort(porPrazo).slice(0, 5);
+  const ts = ativos('testes').filter(t => t.crianca_id === c.id && t.data >= hoje() && diasAte(t.data) <= 21).sort((a,b) => a.data < b.data ? -1 : 1).slice(0, 4);
+  return `<div class="card faixa" style="--c:${esc(c.cor)}"><h2>${avatar(c)} ${esc(c.nome)} <span class="mut peq" style="font-weight:400">${esc([c.ano, c.turma].filter(Boolean).join(' · '))}</span></h2>
+    <div class="sec-t">Aulas e atividades</div>${bl.length ? bl.map(x => linhaBloco(x, ds)).join('') : '<div class="vazio">Nada marcado para este dia. 🎉</div>'}
+    <div class="sec-t">Para a mochila ${S.ui.off === 0 ? 'de amanhã' : '(dia seguinte)'}</div>
+    ${mat.length ? `<ul class="lista">${mat.map(m => `<li><div class="corpo"><b>${esc(m.texto)}</b> <span class="mut peq">· ${esc(m.de)}</span></div></li>`).join('')}</ul>` : '<div class="vazio">Sem material especial.</div>'}
+    <div class="sec-t">TPC por fazer</div>
+    ${tp.length ? `<ul class="lista">${tp.map(t => linhaTpc(t, false)).join('')}</ul>` : '<div class="vazio">Sem TPC pendente. 👏</div>'}
+    <div class="sec-t">Próximos testes</div>
+    ${ts.length ? `<ul class="lista">${ts.map(t => linhaTeste(t, false)).join('')}</ul>` : '<div class="vazio">Sem testes nas próximas 3 semanas.</div>'}</div>`;
+}
+function cartaoFamiliaHoje(){
+  const ev = ativos('eventos').filter(e => !(ehFilho() && e.crianca_id && e.crianca_id !== S.me.crianca_id))
+    .map(e => ({e, d: proximaData(e)})).filter(x => x.d >= hoje() && diasAte(x.d) <= 14).sort((a,b) => a.d < b.d ? -1 : 1).slice(0, 5);
+  const meu = S.me.id;
+  const tf = ativos('tarefas').filter(t => !t.feito && (ehPais() || t.atribuida_a === meu || !t.atribuida_a)).sort(porPrazo).slice(0, 5);
+  if (!ev.length && !tf.length) return '';
+  return `<div class="grelha" style="margin-top:12px">${ev.length ? `<div class="card"><h2>📆 Datas importantes</h2><ul class="lista">${ev.map(({e,d}) =>
+      `<li><div class="corpo"><div class="tit"><b>${esc(e.titulo)}</b></div><div class="mut peq">${esc(fmtData(d))} · ${contagem(diasAte(d))}${e.hora?' · '+hh(e.hora):''}</div></div></li>`).join('')}</ul></div>` : ''}
+    ${tf.length ? `<div class="card"><h2>✅ Afazeres</h2><ul class="lista">${tf.map(linhaTarefa).join('')}</ul></div>` : ''}</div>`;
+}
+function linhaTarefa(t){
+  const pode = ehPais() || (ehFilho() && t.atribuida_a === S.me.id);
+  const quem = t.atribuida_a ? (S.d.membros.find(m => m.id === t.atribuida_a)?.nome || '') : '';
+  return `<li class="${t.feito?'feito':''}"><input type="checkbox" class="chk" data-change="tarefa-marcar" data-id="${t.id}" ${t.feito?'checked':''} ${pode?'':'disabled'} aria-label="Marcar como feito">
+    <div class="corpo"><div class="tit">${esc(t.titulo)}</div><div class="mut peq">${[quem, t.prazo ? 'até ' + fmtData(t.prazo) : ''].filter(Boolean).map(esc).join(' · ')}</div></div>
+    ${podeApagar('tarefas') ? `<button class="btn peq" data-act="apagar" data-t="tarefas" data-id="${t.id}" aria-label="Apagar">🗑</button>` : ''}</li>`;
+}
+
+/* ---------- HORÁRIOS ---------- */
+function vHorarios(){
+  const cs = ehFilho() ? criancas().filter(c => c.id === S.me.crianca_id) : criancas();
+  if (!cs.length) return cab('Horários') + vazioCriancas();
+  let cid = S.ui.hCrianca; if (!cs.some(c => c.id === cid)) cid = S.ui.hCrianca = cs[0].id;
+  const hs = ativos('horarios').filter(h => h.crianca_id === cid || h.crianca_id === null)
+    .sort((a,b) => (a.tipo === 'escolar' ? 0 : 1) - (b.tipo === 'escolar' ? 0 : 1));
+  let hid = S.ui.hHorario; if (!hs.some(h => h.id === hid)) hid = S.ui.hHorario = hs[0]?.id || null;
+  const hor = hs.find(h => h.id === hid);
+  const dsel = S.ui.hDia || dow(new Date());
+  let h = cab('Horários', '', podeHorarios() ? '<button class="btn pri" data-act="horario-novo">＋ Novo horário</button>' : (ehFilho() || ehPais() ? '<button class="btn" data-act="pedido-novo" data-tipo="horario">✋ Pedir alteração</button>' : ''));
+  if (cs.length > 1) h += `<div class="chips" role="group" aria-label="Criança">${cs.map(c => `<button class="chip" data-act="h-crianca" data-id="${c.id}" aria-pressed="${c.id===cid}">${avatar(c)} ${esc(c.nome)}</button>`).join('')}</div>`;
+  if (!hs.length) return h + `<div class="card vazio">Ainda não há horários para ${esc(crianca(cid).nome)}.${podeHorarios() ? '<div style="margin-top:8px"><button class="btn pri" data-act="horario-novo">＋ Criar o horário escolar</button></div>' : ' Pede ao principal para criar.'}</div>`;
+  h += `<div class="chips" role="group" aria-label="Horário">${hs.map(x => `<button class="chip ${x.ativo?'':'inativo'}" data-act="h-horario" data-id="${x.id}" aria-pressed="${x.id===hid}">${pt(x.cor)}${esc(x.nome)}${x.ativo?'':' (inativo)'}</button>`).join('')}</div>`;
+  const at = ativos('atividades').find(a => a.horario_id === hid);
+  h += `<div class="card"><div class="fila sp"><div><b>${esc(hor.nome)}</b> <span class="tag">${esc(TIPOS_HORARIO[hor.tipo]?.split(' (')[0])}</span>
+    ${hor.crianca_id === null ? '<span class="tag">Família</span>' : ''}
+    <div class="mut peq">${hor.valido_de || hor.valido_ate ? 'Válido ' + (hor.valido_de ? 'desde ' + fmtData(hor.valido_de, {day:'numeric', month:'short', year:'numeric'}) : '') + (hor.valido_ate ? ' até ' + fmtData(hor.valido_ate, {day:'numeric', month:'short', year:'numeric'}) : '') : 'Sem datas limite'}</div>
+    ${at ? `<div class="mut peq">${[at.local && '📍 ' + at.local, at.equipamento && '🎒 ' + at.equipamento, at.quem_leva && 'Leva: ' + at.quem_leva, at.quem_busca && 'Busca: ' + at.quem_busca, at.contacto_nome && '☎ ' + at.contacto_nome + (at.contacto_tel ? ' ' + at.contacto_tel : '')].filter(Boolean).map(esc).join(' · ')}</div>` : ''}</div>
+    <div class="fila"><button class="btn" data-act="horario-imprimir" data-id="${hid}">🖨 Imprimir</button>${podeHorarios() ? `<button class="btn" data-act="bloco-novo" data-dia="${dsel}">＋ Bloco</button><button class="btn" data-act="horario-editar" data-id="${hid}">✏️ Editar</button>` : ''}</div></div></div>`;
+  const hojeD = dow(new Date());
+  h += `<div class="dias-tab" role="group" aria-label="Dia da semana">${DIAS.map((n,i) => `<button data-act="h-dia" data-dia="${i+1}" aria-pressed="${dsel===i+1}" class="${hojeD===i+1?'hoje':''}">${n}</button>`).join('')}</div>`;
+  const blocos = ativos('blocos_horario').filter(b => b.horario_id === hid);
+  h += `<div class="semana">${DIAS_LONGO.map((nome, i) => {
+    const n = i + 1, lista = blocos.filter(b => b.dia_semana === n).sort((a,b) => hh(a.hora_inicio) < hh(b.hora_inicio) ? -1 : 1);
+    return `<div class="dia ${dsel===n?'sel':''} ${hojeD===n?'hoje':''}"><h3>${nome}</h3>${lista.length ? lista.map(b => `<button class="bloco" style="--c:${esc(b.cor || hor.cor)}" data-act="bloco" data-id="${b.id}">
+      <div class="h">${hh(b.hora_inicio)}–${hh(b.hora_fim)}</div><div class="t">${esc(b.titulo)}</div>
+      <div class="m">${[b.sala && 'Sala ' + b.sala, b.local, b.material && '🎒 ' + b.material].filter(Boolean).map(esc).join(' · ')}</div></button>`).join('') : '<div class="vazio peq">—</div>'}
+      ${podeHorarios() ? `<button class="btn peq" style="width:100%" data-act="bloco-novo" data-dia="${n}">＋</button>` : ''}</div>`;
+  }).join('')}</div>`;
+  return h;
+}
+
+/* ---------- ESTUDO (TPC e testes) ---------- */
+function linhaTpc(t, completa=true){
+  const atraso = t.prazo && t.prazo < hoje() && t.estado === 'pendente';
+  const feito = t.estado === 'feito' || t.estado === 'confirmado';
+  const podeMarcar = ehPais() || (ehFilho() && t.estado !== 'confirmado' && t.estado !== 'por_confirmar');
+  const c = crianca(t.crianca_id);
+  return `<li class="${feito?'feito':''}"><input type="checkbox" class="chk" data-change="tpc-marcar" data-id="${t.id}" ${feito?'checked':''} ${podeMarcar && t.estado!=='por_confirmar'?'':'disabled'} aria-label="Marcar TPC como feito">
+    <div class="corpo"><div class="tit">${esc(t.titulo)}</div>
+    <div class="mut peq">${[nomeDisc(t.disciplina_id), completa && criancas().length > 1 && c ? c.nome : '', t.descricao].filter(Boolean).map(esc).join(' · ')}</div>
+    <div class="fila" style="margin-top:3px">${t.prazo ? `<span class="tag ${atraso?'err':''}">${atraso?'Atrasado · ':''}${esc(fmtData(t.prazo))}</span>` : ''}
+      ${t.prioridade === 1 ? '<span class="tag warn">Urgente</span>' : ''}${t.estado === 'por_confirmar' ? '<span class="tag warn">Por confirmar</span>' : ''}
+      ${t.estado === 'feito' && ehPais() ? `<button class="btn peq" data-act="tpc-confirmar" data-id="${t.id}">✔ Confirmar</button>` : ''}
+      ${t.estado === 'confirmado' ? '<span class="tag ok">Confirmado</span>' : t.estado === 'feito' ? '<span class="tag">Feito</span>' : ''}
+      ${t.estado === 'por_confirmar' && ehPais() ? `<button class="btn peq pri" data-act="proposta-aprovar" data-t="tpc" data-id="${t.id}">Aprovar</button>` : ''}</div></div>
+    ${completa && ehPais() ? `<button class="btn peq" data-act="tpc-editar" data-id="${t.id}" aria-label="Editar">✏️</button>` : ''}
+    ${completa && podeApagar('tpc') ? `<button class="btn peq" data-act="apagar" data-t="tpc" data-id="${t.id}" aria-label="Apagar">🗑</button>` : ''}</li>`;
+}
+function linhaTeste(t, completa=true){
+  const n = diasAte(t.data), c = crianca(t.crianca_id);
+  return `<li><div class="corpo"><div class="tit"><b>${esc(t.titulo)}</b> <span class="tag">${esc(TIPOS_TESTE[t.tipo])}</span> ${t.estado === 'por_confirmar' ? '<span class="tag warn">Por confirmar</span>' : ''}</div>
+    <div class="mut peq">${[nomeDisc(t.disciplina_id), completa && criancas().length > 1 && c ? c.nome : '', fmtData(t.data) + (t.hora ? ' · ' + hh(t.hora) : '')].filter(Boolean).map(esc).join(' · ')}</div>
+    ${t.materia && completa ? `<div class="peq" style="margin-top:2px">📖 ${esc(t.materia)}</div>` : ''}
+    ${t.resultado !== null && t.resultado !== undefined ? `<div class="peq"><span class="tag ok">Resultado: ${esc(String(t.resultado).replace('.', ','))}${t.escala ? ' (' + esc(t.escala) + ')' : ''}</span></div>` : ''}
+    ${t.estado === 'por_confirmar' && ehPais() ? `<div style="margin-top:4px"><button class="btn peq pri" data-act="proposta-aprovar" data-t="testes" data-id="${t.id}">Aprovar</button></div>` : ''}</div>
+    <div style="text-align:right"><span class="tag ${n < 0 ? '' : n <= 2 ? 'err' : n <= 7 ? 'warn' : 'ok'}">${contagem(n)}</span>
+    ${completa && ehPais() ? `<div class="fila" style="justify-content:flex-end;margin-top:4px"><button class="btn peq" data-act="teste-editar" data-id="${t.id}" aria-label="Editar">✏️</button></div>` : ''}
+    ${completa && podeApagar('testes') ? `<div style="margin-top:4px"><button class="btn peq" data-act="apagar" data-t="testes" data-id="${t.id}" aria-label="Apagar">🗑</button></div>` : ''}</div></li>`;
+}
+function vEstudo(){
+  const cs = ehFilho() ? criancas().filter(c => c.id === S.me.crianca_id) : criancas();
+  if (!cs.length) return cab('Estudo') + vazioCriancas();
+  let cid = S.ui.eCrianca; if (cid !== 'todos' && !cs.some(c => c.id === cid)) cid = S.ui.eCrianca = cs.length > 1 ? 'todos' : cs[0].id;
+  const doFiltro = x => cid === 'todos' || x.crianca_id === cid;
+  const aba = S.ui.eTab;
+  let h = cab('Estudo', '', `<button class="btn pri" data-act="${aba==='tpc'?'tpc-novo':'teste-novo'}">${ehFilho() ? '✋ Propor' : '＋ Novo'} ${aba==='tpc'?'TPC':'teste'}</button>`);
+  h += `<div class="chips"><button class="chip" data-act="e-aba" data-aba="tpc" aria-pressed="${aba==='tpc'}">📝 TPC</button><button class="chip" data-act="e-aba" data-aba="testes" aria-pressed="${aba==='testes'}">🎯 Testes</button></div>`;
+  if (cs.length > 1) h += `<div class="chips" role="group" aria-label="Criança"><button class="chip" data-act="e-crianca" data-id="todos" aria-pressed="${cid==='todos'}">Todos</button>${cs.map(c => `<button class="chip" data-act="e-crianca" data-id="${c.id}" aria-pressed="${c.id===cid}">${avatar(c)} ${esc(c.nome)}</button>`).join('')}</div>`;
+  if (aba === 'tpc') {
+    const l = ativos('tpc').filter(doFiltro);
+    const pc = l.filter(t => t.estado === 'por_confirmar'), pe = l.filter(t => t.estado === 'pendente').sort(porPrazo);
+    const fe = l.filter(t => t.estado === 'feito' || t.estado === 'confirmado').sort((a,b) => (b.atualizado_em||'') < (a.atualizado_em||'') ? -1 : 1).slice(0, 15);
+    h += `<div class="grelha"><div class="card"><h2>Por fazer</h2>${pe.length ? `<ul class="lista">${pe.map(t => linhaTpc(t)).join('')}</ul>` : '<div class="vazio">Sem TPC pendente. 🎉</div>'}</div>
+      <div>${pc.length ? `<div class="card"><h2>Por confirmar</h2><ul class="lista">${pc.map(t => linhaTpc(t)).join('')}</ul></div>` : ''}
+      <div class="card"><h2>Feitos recentemente</h2>${fe.length ? `<ul class="lista">${fe.map(t => linhaTpc(t)).join('')}</ul>` : '<div class="vazio">Ainda nada.</div>'}</div></div></div>`;
+  } else {
+    const l = ativos('testes').filter(doFiltro);
+    const pr = l.filter(t => t.data >= hoje()).sort((a,b) => a.data < b.data ? -1 : 1);
+    const pa = l.filter(t => t.data < hoje()).sort((a,b) => a.data < b.data ? 1 : -1).slice(0, 12);
+    h += `<div class="grelha"><div class="card"><h2>Próximos</h2>${pr.length ? `<ul class="lista">${pr.map(t => linhaTeste(t)).join('')}</ul>` : '<div class="vazio">Sem testes marcados.</div>'}</div>
+      <div class="card"><h2>Anteriores e resultados</h2>${pa.length ? `<ul class="lista">${pa.map(t => linhaTeste(t)).join('')}</ul>` : '<div class="vazio">Ainda nada.</div>'}
+      ${ehPais() && pa.length ? '<div class="mut peq">Toca em ✏️ para registar o resultado.</div>' : ''}</div></div>`;
+  }
+  return h;
+}
+
+/* ---------- COMPRAS ---------- */
+function vCompras(){
+  const listas = ativos('listas_compras');
+  if (!listas.length) return cab('Compras') + `<div class="card vazio">Ainda não há listas de compras.${ehPais() ? '<div style="margin-top:8px"><button class="btn pri" data-act="lista-nova">＋ Criar lista</button></div>' : ''}</div>`;
+  let lid = S.ui.lista; if (!listas.some(l => l.id === lid)) lid = S.ui.lista = listas[0].id;
+  const itens = ativos('itens_compra').filter(i => i.lista_id === lid && !i.concluido_em);
+  const porComprar = itens.filter(i => !i.no_cesto), cesto = itens.filter(i => i.no_cesto);
+  const cat = S.ui.cat || 'Outros';
+  let h = cab('Compras', `${porComprar.length} por comprar · ${cesto.length} riscado${cesto.length === 1 ? '' : 's'}`, `<div class="fila"><button class="btn" data-act="compras-imprimir" data-id="${lid}">🖨 Imprimir</button><button class="btn" data-act="compras-partilhar" data-id="${lid}">📤 Partilhar</button>${ehPais() ? '<button class="btn" data-act="lista-nova">＋ Lista</button>' : ''}</div>`);
+  if (listas.length > 1) h += `<div class="chips">${listas.map(l => `<button class="chip" data-act="c-lista" data-id="${l.id}" aria-pressed="${l.id===lid}">${esc(l.nome)}</button>`).join('')}</div>`;
+  if (!podeEscreverCompras()) h += '<div class="aviso">Só podes ver esta lista.</div>';
+  else h += `<form class="card inl" data-submit="item-novo" autocomplete="off"><input data-keep="novo-item" name="nome" placeholder="Adicionar à lista (ex.: leite)" required maxlength="100" aria-label="Nome do produto" style="flex:3 1 180px">
+    <input name="qtd" placeholder="Qtd." maxlength="30" aria-label="Quantidade" style="flex:1 1 70px;max-width:110px"><select name="cat" aria-label="Categoria" style="flex:1 1 130px">${CATEGORIAS.map(c => `<option ${c===cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
+    <button class="btn pri" aria-label="Adicionar">＋ Adicionar</button></form>`;
+  h += `<div class="card" style="margin-top:12px"><div class="fila sp"><h2>🛒 ${esc(porId('listas_compras', lid)?.nome || 'Lista')}</h2>${ehPais() && cesto.length ? `<button class="btn pri" data-act="concluir" data-id="${lid}">✔ Concluir compras (${cesto.length})</button>` : ''}</div>`;
+  if (!itens.length) h += '<div class="vazio">Lista vazia. 🎉</div>';
+  else {
+    h += '<div class="cols">';
+    for (const c of CATEGORIAS.concat([...new Set(itens.map(i => i.categoria))].filter(x => !CATEGORIAS.includes(x)))) {
+      const l = itens.filter(i => i.categoria === c); if (!l.length) continue;
+      h += `<div class="cat-bloco"><div class="sec-t">${esc(c)}</div><ul class="lista">${l.map(linhaItem).join('')}</ul></div>`;
+    }
+    h += '</div><p class="mut peq" style="margin:10px 0 0">Toca na caixinha para riscar o que já compraste.</p>';
+  }
+  h += '</div>';
+  h += `<details class="card" style="margin-top:12px" ${S.ui.verHist ? 'open' : ''} data-act-toggle="hist"><summary>Compras anteriores</summary>
+    ${S.hist ? (S.hist.length ? `<ul class="lista">${S.hist.map(i => `<li><div class="corpo"><div class="tit">${esc(i.nome)} ${i.quantidade ? `<span class="mut peq">(${esc(i.quantidade)})</span>` : ''}</div><div class="mut peq">${esc(fmtData(i.concluido_em.slice(0,10)))} · ${esc(i.categoria)}</div></div>
+    ${podeEscreverCompras() ? `<button class="btn peq" data-act="item-repetir" data-id="${i.id}" aria-label="Voltar a adicionar">↺ Adicionar</button>` : ''}</li>`).join('')}</ul>` : '<div class="vazio">Ainda não concluíste nenhuma compra.</div>') : '<div class="vazio">A carregar…</div>'}</details>`;
+  return h;
+}
+const podeEscreverCompras = () => ['principal','adulto','filho'].includes(papel());
+function linhaItem(i){
+  const por = i.no_cesto && i.no_cesto_por ? nomeMembro(i.no_cesto_por) : '';
+  const hora = i.no_cesto_em ? new Date(i.no_cesto_em).toLocaleTimeString('pt-PT', {hour:'2-digit', minute:'2-digit'}) : '';
+  return `<li class="${i.no_cesto?'feito':''}"><input type="checkbox" class="chk" data-change="cesto" data-id="${i.id}" ${i.no_cesto?'checked':''} ${podeEscreverCompras()?'':'disabled'} aria-label="${esc(i.nome)} — riscar">
+    <div class="corpo"><div class="tit">${esc(i.nome)} ${i.quantidade ? `<span class="mut peq">(${esc(i.quantidade)})</span>` : ''}</div>
+    ${i.no_cesto && por ? `<div class="mut peq">${esc(por)}${hora ? ' · ' + esc(hora) : ''}</div>` : ''}</div>
+    ${podeApagar('itens_compra') ? `<button class="btn peq" data-act="apagar" data-t="itens_compra" data-id="${i.id}" aria-label="Apagar ${esc(i.nome)}">🗑</button>` : ''}</li>`;
+}
+
+/* ---------- FAMÍLIA ---------- */
+const sec = (k, titulo, corpo, extra='') => `<details class="card" data-sec="${k}" ${S.ui.secs?.[k] ? 'open' : ''}><summary>${titulo}${extra}</summary>${corpo}</details>`;
+function vFamilia(){
+  let h = cab(S.famNome, `${PAPEIS[papel()]} · ${S.me.nome}`);
+  h += sec('ajuda', '❓ Ajuda e passo a passo', htmlAjuda());
+  const ms = S.d.membros || [], pend = ms.filter(m => m.estado === 'pendente');
+  const ped = (S.d.pedidos_alteracao || []).slice().sort((a,b) => (b.criado_em||'') < (a.criado_em||'') ? -1 : 1);
+  const pedPend = ped.filter(p => p.estado === 'pendente');
+  // pedidos
+  const meus = ehFilho() ? ped.filter(p => p.criado_por === S.user.id) : ped;
+  h += sec('pedidos', '✋ Pedidos de alteração', `${meus.length ? `<ul class="lista">${meus.slice(0, 20).map(p => `<li><div class="corpo"><div class="tit">${esc(p.mensagem)}</div>
+    <div class="mut peq">${esc(nomeMembro(p.criado_por) || '—')} · ${esc(p.tipo)} ${p.crianca_id ? '· ' + esc(crianca(p.crianca_id)?.nome || '') : ''} · ${esc(fmtData((p.criado_em||'').slice(0,10)))}</div>
+    ${p.resposta ? `<div class="peq">↳ ${esc(p.resposta)}</div>` : ''}</div>
+    ${p.estado === 'pendente' ? (ehPrincipal() ? `<div class="fila"><button class="btn peq pri" data-act="pedido-resolver" data-id="${p.id}" data-r="aceite">Aceitar</button><button class="btn peq" data-act="pedido-resolver" data-id="${p.id}" data-r="recusado">Recusar</button></div>` : '<span class="tag warn">Pendente</span>') : `<span class="tag ${p.estado==='aceite'?'ok':'err'}">${p.estado==='aceite'?'Aceite':'Recusado'}</span>`}</li>`).join('')}</ul>` : '<div class="vazio">Sem pedidos.</div>'}
+    ${ehPais() || ehFilho() ? '<button class="btn" data-act="pedido-novo">✋ Novo pedido</button>' : ''}`, pedPend.length && ehPais() ? ` <span class="tag warn">${pedPend.length}</span>` : '');
+  // membros
+  h += sec('membros', '👥 Quem está na família', `${ms.filter(m => m.estado !== 'removido').map(m => {
+    const c = m.crianca_id ? crianca(m.crianca_id) : null;
+    return `<div class="fila sp" style="padding:8px 0;border-top:1px solid var(--bd)"><div>${avatar(m, c ? c.cor : '#0f766e')} <b>${esc(m.nome)}</b> ${m.user_id === S.user.id ? '<span class="mut peq">(tu)</span>' : ''}
+      <div class="mut peq">${PAPEIS[m.papel]}${c ? ' · ' + esc(c.nome) : ''}${m.papel === 'adulto' && m.pode_editar_horarios ? ' · edita horários' : ''}</div></div>
+      <div class="fila">${m.estado === 'pendente' ? (ehPrincipal() ? `<span class="tag warn">Pendente</span><button class="btn peq pri" data-act="membro-aprovar" data-id="${m.id}">Aprovar</button><button class="btn peq" data-act="membro-remover" data-id="${m.id}">Recusar</button>` : '<span class="tag warn">Pendente</span>') : ''}
+      ${m.estado === 'ativo' && ehPrincipal() ? `<button class="btn peq" data-act="membro-editar" data-id="${m.id}">✏️ Editar</button>` : ''}</div></div>`;
+  }).join('')}`, pend.length && ehPrincipal() ? ` <span class="tag warn">${pend.length}</span>` : '');
+  // convites
+  if (ehPrincipal()) {
+    const cods = (S.d.codigos_convite || []).filter(c => c.ativo && c.usos < c.usos_max && new Date(c.expira_em) > new Date());
+    h += sec('convites', '🔑 Convites (códigos)', `<p class="mut peq">Cada código serve para uma pessoa entrar. Depois aprovas o pedido em "Quem está na família".</p>
+      ${cods.length ? `<ul class="lista">${cods.map(c => `<li><div class="corpo"><div class="tit" style="font-family:ui-monospace,monospace;font-size:1.1rem;letter-spacing:.08em"><b>${esc(codigoBonito(c.codigo))}</b></div>
+      <div class="mut peq">${PAPEIS[c.papel]}${c.crianca_id ? ' · ' + esc(crianca(c.crianca_id)?.nome || '') : ''} · ${c.usos}/${c.usos_max} usos · expira ${esc(fmtData(c.expira_em.slice(0,10)))}</div></div>
+      <div class="fila"><button class="btn peq" data-act="codigo-partilhar" data-id="${c.id}">Partilhar</button><button class="btn peq" data-act="codigo-desativar" data-id="${c.id}">Desativar</button></div></li>`).join('')}</ul>` : '<div class="vazio">Sem códigos ativos.</div>'}
+      <button class="btn pri" data-act="codigo-novo">＋ Gerar código</button>`);
+  }
+  // crianças
+  h += sec('criancas', '🧒 Crianças e disciplinas', `${criancas().length ? `<ul class="lista">${criancas().map(c => `<li><div class="corpo"><div class="tit">${avatar(c)} <b>${esc(c.nome)}</b> <span class="mut peq">${esc([c.ano, c.turma, c.escola].filter(Boolean).join(' · '))}</span></div>
+    <div class="mut peq">${ativos('disciplinas').filter(d => d.crianca_id === c.id).map(d => d.nome).map(esc).join(', ') || 'Sem disciplinas'}</div></div>
+    <div class="fila">${podeHorarios() ? `<button class="btn peq" data-act="disciplinas" data-id="${c.id}">Disciplinas</button>` : ''}${ehPrincipal() ? `<button class="btn peq" data-act="crianca-editar" data-id="${c.id}">✏️</button>` : ''}</div></li>`).join('')}</ul>` : '<div class="vazio">Ainda não há crianças.</div>'}
+    ${ehPrincipal() ? '<button class="btn pri" data-act="crianca-nova">＋ Acrescentar criança</button>' : ''}`);
+  // afazeres
+  const tf = ativos('tarefas').sort((a,b) => (a.feito - b.feito) || porPrazo(a,b));
+  h += sec('tarefas', '✅ Afazeres da casa', `${tf.length ? `<ul class="lista">${tf.map(linhaTarefa).join('')}</ul>` : '<div class="vazio">Sem afazeres.</div>'}${ehPais() ? '<button class="btn pri" data-act="tarefa-nova">＋ Novo afazer</button>' : ''}`);
+  // datas
+  const ev = ativos('eventos').map(e => ({e, d: proximaData(e)})).sort((a,b) => a.d < b.d ? -1 : 1);
+  h += sec('eventos', '📆 Datas importantes', `${ev.length ? `<ul class="lista">${ev.map(({e,d}) => `<li><div class="corpo"><div class="tit"><b>${esc(e.titulo)}</b> ${e.anual ? '<span class="tag">todos os anos</span>' : ''}</div>
+    <div class="mut peq">${esc(fmtData(d))}${d >= hoje() ? ' · ' + contagem(diasAte(d)) : ''}${e.hora ? ' · ' + hh(e.hora) : ''}${e.crianca_id ? ' · ' + esc(crianca(e.crianca_id)?.nome || '') : ''}</div>${e.nota ? `<div class="peq">${esc(e.nota)}</div>` : ''}</div>
+    ${ehPais() ? `<button class="btn peq" data-act="evento-editar" data-id="${e.id}">✏️</button>` : ''}${podeApagar('eventos') ? `<button class="btn peq" data-act="apagar" data-t="eventos" data-id="${e.id}" aria-label="Apagar">🗑</button>` : ''}</li>`).join('')}</ul>` : '<div class="vazio">Sem datas.</div>'}${ehPais() ? '<button class="btn pri" data-act="evento-novo">＋ Nova data</button>' : ''}`);
+  // notas
+  const nt = ativos('notas');
+  h += sec('notas', '💭 Lembranças e interesses', `${nt.length ? `<ul class="lista">${nt.map(n => `<li><div class="corpo"><div class="tit"><b>${esc(n.titulo)}</b> <span class="tag">${n.tipo==='interesse'?'Interesse':n.tipo==='lembranca'?'Lembrança':'Nota'}</span></div>
+    <div class="mut peq">${n.crianca_id ? esc(crianca(n.crianca_id)?.nome || '') : ''}</div>${n.texto ? `<div class="peq" style="white-space:pre-wrap">${esc(n.texto)}</div>` : ''}</div>
+    ${ehPais() ? `<button class="btn peq" data-act="nota-editar" data-id="${n.id}">✏️</button>` : ''}${podeApagar('notas') ? `<button class="btn peq" data-act="apagar" data-t="notas" data-id="${n.id}" aria-label="Apagar">🗑</button>` : ''}</li>`).join('')}</ul>` : '<div class="vazio">Ainda nada guardado.</div>'}${ehPais() ? '<button class="btn pri" data-act="nota-nova">＋ Nova nota</button>' : ''}`);
+  // lixeira
+  if (ehPrincipal()) {
+    const lx = itensLixeira();
+    h += sec('lixeira', '🗑 Lixeira', `<p class="mut peq">O que apagas fica aqui 30 dias. Podes restaurar.</p>${lx.length ? `<ul class="lista">${lx.slice(0, 40).map(x => `<li><div class="corpo"><div class="tit">${esc(x.titulo)}</div><div class="mut peq">${esc(x.rotulo)} · apagado ${esc(fmtData(x.quando.slice(0,10)))}</div></div>
+      <button class="btn peq" data-act="restaurar" data-t="${x.t}" data-id="${x.id}">↩ Restaurar</button></li>`).join('')}</ul>` : '<div class="vazio">A lixeira está vazia.</div>'}
+      ${lx.length ? '<button class="btn per" data-act="esvaziar">Apagar de vez o que tem mais de 30 dias</button>' : ''}`, lx.length ? ` <span class="tag">${lx.length}</span>` : '');
+  }
+  // conta
+  const outras = (S.memberships || []).filter(m => m.estado === 'ativo' && m.familia_id !== S.fam);
+  h += sec('conta', '⚙️ Conta e definições', `<div class="mut peq">Família: ${esc(S.famNome)} · ${esc(PAPEIS[papel()])}</div>
+    <div class="fila" style="margin-top:8px"><button class="btn" data-act="perfil-editar">🙂 O meu nome e ícone</button>${outras.map(m => `<button class="btn" data-act="trocar-familia" data-id="${m.familia_id}">Mudar para ${esc(m.familias?.nome || 'outra família')}</button>`).join('')}
+    ${window.__instalar ? '<button class="btn" data-act="instalar">📲 Instalar no ecrã inicial</button>' : ''}
+    <button class="btn" data-act="atualizar">🔄 Atualizar dados</button><button class="btn" data-act="procurar-versao">⬆️ Procurar nova versão</button><button class="btn per" data-act="sair">Terminar sessão</button></div>
+    <p class="mut peq" style="margin:10px 0 0">Em Família ${esc(fmtVersao())}</p>${S.anon ? '<p class="mut peq">Entraste com um código neste aparelho. Se terminares a sessão, vais precisar de um código novo.</p>' : ''}`);
+  return h;
+}
+const ROTULOS = {criancas:'Criança', disciplinas:'Disciplina', horarios:'Horário', blocos_horario:'Bloco de horário', alteracoes_dia:'Alteração de dia', atividades:'Atividade',
+  tpc:'TPC', testes:'Teste', listas_compras:'Lista de compras', itens_compra:'Item de compras', tarefas:'Afazer', eventos:'Data', notas:'Nota'};
+function itensLixeira(){
+  const out = [];
+  for (const t of Object.keys(ROTULOS)) for (const x of (S.d[t] || [])) if (x.apagado_em) out.push({t, id:x.id, rotulo:ROTULOS[t], quando:x.apagado_em, titulo: x.titulo || x.nome || (t === 'alteracoes_dia' ? x.nota || fmtData(x.data) : '—')});
+  return out.sort((a,b) => a.quando < b.quando ? 1 : -1);
+}
+
+/* =========================================================
+   AJUDA — introdução na primeira entrada + passo a passo
+   ========================================================= */
+const INTRO = {
+  principal: [
+    ['👋', 'Bem-vindo à Em Família!', 'És o <b>principal</b>: tu crias a família, geras os códigos de convite e decides quem pode alterar os horários e as configurações. Assim, ninguém apaga nada por engano. Vamos ver os primeiros passos.'],
+    ['🧒', '1. Junta as crianças', 'Vai a <b>Família → Crianças e disciplinas</b>. Acrescenta cada filho (nome, ano, turma) e as disciplinas dele. As disciplinas ajudam a organizar horários, TPC e testes.'],
+    ['📅', '2. Cria os horários', 'Em <b>Horários</b> toca em "Novo horário". Podes ter vários por criança: o escolar, o futebol, as explicações, o estudo… Depois acrescenta os blocos (dia, hora, sala, material a levar).'],
+    ['🔑', '3. Convida a família', 'Em <b>Família → Convites</b> gera um código para cada pessoa (filho, adulto ou avós) e envia por WhatsApp. Quando a pessoa entrar, tu <b>aprovas</b> o pedido.'],
+    ['🛒', '4. Usa o dia a dia', '<b>Hoje</b> mostra o que há para fazer e a mochila de amanhã. Em <b>Estudo</b> ficam o TPC e os testes com contagem decrescente. Nas <b>Compras</b> todos riscam o que já compraram.'],
+    ['🛟', 'Estás protegido', 'O que apagares vai para a <b>lixeira durante 30 dias</b> e podes restaurar. Em qualquer ecrã, o botão ❓ abre a ajuda passo a passo. Boa organização!']
+  ],
+  adulto: [
+    ['👋', 'Bem-vindo à Em Família!', 'Aqui a família organiza horários, estudo e compras num só sítio, e tudo se atualiza em tempo real em todos os telemóveis.'],
+    ['🏠', 'Hoje', 'No ecrã <b>Hoje</b> vês as aulas e atividades do dia, o que levar na mochila amanhã, os TPC por fazer e os testes que aí vêm.'],
+    ['📚', 'Estudo', 'Em <b>Estudo</b> acrescentas TPC e testes. Os filhos marcam o TPC como feito e tu confirmas quando estiver tudo certo.'],
+    ['🛒', 'Compras', 'Adiciona produtos à lista e risca-os quando os comprares. Podes imprimir a lista ou enviá-la por WhatsApp.'],
+    ['📅', 'Horários', 'Podes ver todos os horários. Só o principal altera horários, a não ser que te dê essa permissão. Se vires algo errado, toca em <b>✋ Pedir alteração</b>.']
+  ],
+  filho: [
+    ['👋', 'Olá! Bem-vindo!', 'Esta é a app da tua família. Aqui vês o teu horário, o que tens para estudar e podes ajudar nas compras. É fácil, vais ver!'],
+    ['🏠', 'O teu dia', 'No ecrã <b>Hoje</b> vês as tuas aulas e atividades e o que meter na <b>mochila</b> para amanhã. Usa as setas para ver outros dias.'],
+    ['✅', 'TPC e testes', 'Em <b>Estudo</b> vês o TPC. Quando o acabares, <b>marca a caixinha</b>. Os pais depois confirmam. Também vês os testes e quantos dias faltam.'],
+    ['🛒', 'Compras', 'Na lista de compras, quando comprares um produto, <b>risca-o</b> (toca na caixinha). Todos veem logo no telemóvel deles.'],
+    ['✋', 'Mudou alguma coisa?', 'Só os pais alteram horários. Se a aula mudou ou falta algo, toca em <b>✋ Pedir alteração</b> e eles recebem o teu pedido. Também podes propor um TPC ou um teste.']
+  ],
+  convidado: [
+    ['👋', 'Bem-vindo à Em Família!', 'Entraste como <b>convidado</b>: podes ver as listas de compras e as datas importantes da família (aniversários, consultas…), mas não alterar nada.'],
+    ['🛒', 'Compras e datas', 'Em <b>Compras</b> vês o que falta comprar e o que já foi riscado. Em <b>Família</b> vês as datas importantes.']
+  ]
+};
+
+const AJUDA = [
+  ['🚀', 'Primeiros passos (principal)', 'principal', `<ol>
+    <li>Cria a conta com o teu email e uma palavra-passe e escolhe o nome da família.</li>
+    <li>Em <b>Família → Crianças e disciplinas</b> acrescenta cada filho e as suas disciplinas.</li>
+    <li>Em <b>Horários</b> cria o horário escolar de cada criança e os blocos (dia, hora, sala).</li>
+    <li>Em <b>Família → Convites</b> gera um código por pessoa e envia-o.</li>
+    <li>Quando alguém entrar, aprova o pedido em <b>Família → Quem está na família</b>.</li>
+    <li>Pronto: já podem usar Hoje, Estudo e Compras.</li></ol>`],
+  ['🏠', 'Hoje', '', `<p>Mostra, para cada criança, as aulas e atividades do dia, o material para a <b>mochila de amanhã</b>, o TPC por fazer e os próximos testes. Usa ‹ Hoje › para ver outros dias. Em baixo aparecem os afazeres e as datas da família.</p>`],
+  ['📅', 'Horários', '', `<ul><li>Escolhe a criança e o horário (escolar, futebol, estudo…).</li>
+    <li>No computador vês a semana toda; no telemóvel escolhes o dia.</li>
+    <li>Toca num bloco para ver sala, local e material.</li>
+    <li><b>Principal:</b> "＋ Novo horário" cria um horário, "＋ Bloco" acrescenta aulas, "✏️ Editar" altera. No bloco, "Só num dia…" regista uma falta de aula ou mudança de sala só nesse dia, sem mexer no horário normal.</li>
+    <li>Podes pôr dados da atividade: local, equipamento, quem leva/busca, contacto.</li>
+    <li>🖨 <b>Imprimir</b> sai em A4 (um horário ou todos os da criança).</li></ul>`],
+  ['📚', 'Estudo: TPC e testes', '', `<ul><li><b>TPC:</b> começa "pendente". O filho marca como <b>feito</b> e um adulto <b>confirma</b>. Um filho pode propor um TPC, que fica "por confirmar" até um adulto aprovar.</li>
+    <li><b>Testes:</b> mostram quantos dias faltam. Depois do teste, um adulto pode registar o resultado.</li>
+    <li>O ecrã Hoje avisa o que está urgente.</li></ul>`],
+  ['🛒', 'Compras', '', `<ol><li>Escreve o produto (e a quantidade) e toca em ＋ Adicionar.</li>
+    <li>Na loja, toca na caixinha de cada produto para o <b>riscar</b>: fica riscado no mesmo sítio, e todos veem logo no telemóvel.</li>
+    <li>No fim, um adulto toca em <b>Concluir compras</b>: os produtos riscados passam para o histórico e podes voltar a adicioná-los com ↺.</li>
+    <li>Podes ter várias listas (supermercado, farmácia…).</li>
+    <li>🖨 <b>Imprimir</b> gera a folha com caixinhas para riscar. 📤 <b>Partilhar</b> envia a lista como texto com ☐ e ☑ por WhatsApp ou outra app.</li></ol>`],
+  ['🔑', 'Convites e quem pode o quê', 'principal', `<p>Gera um código em <b>Família → Convites</b>, escolhe o papel (filho, adulto, convidado) e a validade. A pessoa abre a app, escolhe <b>"Tenho um código"</b> e escreve o nome. Tu aprovas.</p>
+    <table class="ajtab"><tr><th></th><th>Principal</th><th>Adulto</th><th>Filho</th><th>Convidado</th></tr>
+    <tr><td>Ver tudo</td><td>✔</td><td>✔</td><td>o seu</td><td>compras e datas</td></tr>
+    <tr><td>Compras</td><td>✔</td><td>✔</td><td>✔</td><td>só ver</td></tr>
+    <tr><td>TPC e testes</td><td>✔</td><td>✔</td><td>marca e propõe</td><td>—</td></tr>
+    <tr><td>Editar horários</td><td>✔</td><td>se autorizado</td><td>pede</td><td>—</td></tr>
+    <tr><td>Convites e membros</td><td>✔</td><td>—</td><td>—</td><td>—</td></tr></table>`],
+  ['🛟', 'Lixeira', '', `<p>Nada se apaga de imediato: vai para a <b>lixeira</b> (Família → Lixeira) durante 30 dias e podes <b>restaurar</b>. Ao apagar aparece também "Desfazer". Só o principal esvazia a lixeira.</p>`],
+  ['📲', 'Instalar no telemóvel', '', `<p><b>Android:</b> abre o link no Chrome, toca nos três pontos ⋮ e em <b>Instalar app</b> (ou usa o botão Instalar da app, se aparecer). <b>iPhone:</b> abre no Safari, toca em Partilhar e em <b>Adicionar ao ecrã principal</b>.</p>`],
+  ['❓', 'Perguntas frequentes', '', `<ul><li><b>O código não funciona.</b> Verifica se o escreveste bem (sem O/0 nem I/1), se não expirou e se ainda tem usos. Após muitas tentativas erradas há uma pausa de uns minutos.</li>
+    <li><b>Entrei mas não vejo nada.</b> O principal ainda tem de aprovar o teu pedido.</li>
+    <li><b>Sem internet.</b> A app abre, mas só atualiza quando houver ligação.</li>
+    <li><b>Uma pessoa não devia ter acesso.</b> O principal usa Família → Quem está na família → Editar → Remover acesso.</li>
+    <li><b>Mais do que uma família.</b> Se pertences a várias, podes trocar em Família.</li></ul>`]
+];
+
+const introKey = () => `intro_${S.user?.id}_${S.fam}`;
+function htmlIntro(i){
+  const lista = INTRO[papel()] || INTRO.convidado, [ic, tit, txt] = lista[i], ult = i === lista.length - 1;
+  return `<div class="intro"><div class="ic">${ic}</div><h2>${tit}</h2><p>${txt}</p>
+    <div class="pontos" aria-hidden="true">${lista.map((_, k) => `<span class="${k === i ? 'on' : ''}"></span>`).join('')}</div>
+    <div class="acoes" style="justify-content:space-between"><div>${i ? `<button class="btn" data-act="intro-ant" data-i="${i}">‹ Anterior</button>` : `<button class="btn" data-act="fechar">Saltar</button>`}</div>
+    ${ult ? '<button class="btn pri" data-act="fechar">Começar</button>' : `<button class="btn pri" data-act="intro-seg" data-i="${i}">Seguinte ›</button>`}</div></div>`;
+}
+function abrirIntro(i = 0){ abrirModal(htmlIntro(i)); }
+function mostrarIntroSeNovo(){
+  try { if (localStorage.getItem(introKey())) return; localStorage.setItem(introKey(), '1'); } catch {}
+  setTimeout(() => abrirIntro(0), 350);
+}
+function htmlAjuda(){
+  return `<div class="fila" style="margin-bottom:8px"><button class="btn pri" data-act="intro-abrir">▶ Ver a introdução</button></div>` +
+    AJUDA.filter(([, , so]) => !so || papel() === so).map(([ic, tit, , corpo]) => `<details class="ajuda" data-sec="aj-${esc(tit)}" ${S.ui.secs?.['aj-' + tit] ? 'open' : ''}><summary>${ic} ${esc(tit)}</summary><div class="ajcorpo">${corpo}</div></details>`).join('');
+}
+const AJUDA_ACOES = {
+  'intro-abrir': () => abrirIntro(0),
+  'intro-seg': d => abrirIntro(Number(d.i) + 1),
+  'intro-ant': d => abrirIntro(Number(d.i) - 1),
+  'abrir-ajuda': () => { fecharModal(); S.ui.tab = 'familia'; (S.ui.secs ||= {}).ajuda = true; render(); }
+};
+
+/* =========================================================
+   APP DA FAMÍLIA — ações (cliques, formulários, gravações)
+   ========================================================= */
+async function gravar(tabela, id, obj){
+  if (id) await atualiza(tabela, id, obj);
+  else await run(S.sb.from(tabela).insert({...obj, familia_id: S.fam}).select().single());
+  await recarregar(tabela);
+}
+const porId = (t, id) => (S.d[t] || []).find(x => x.id === id);
+const urlApp = () => location.origin + location.pathname;
+const optsIdx = (arr) => arr.map(([v,l]) => ({v, l}));
+
+async function otimista(tabela, id, local, remoto, extraRecarregar=[]){
+  const x = porId(tabela, id); if (!x) return;
+  const antes = {...x}; Object.assign(x, local); render(true);
+  try { await atualiza(tabela, id, remoto || local); for (const t of [tabela, ...extraRecarregar]) await recarregar(t); }
+  catch (e) { Object.assign(x, antes); render(true); toast(msgErro(e), 'err'); }
+}
+
+/* ---------- ligação entre criança e disciplinas num formulário ---------- */
+function ligarDisciplinas(form, discAtual){
+  const c = form.elements.crianca_id, d = form.elements.disciplina_id;
+  if (!c || !d) return;
+  const refaz = () => { d.innerHTML = discOpts(c.value).map(o => `<option value="${esc(o.v)}">${esc(o.l)}</option>`).join(''); d.value = discAtual && [...d.options].some(o => o.value === discAtual) ? discAtual : ''; discAtual = null; };
+  c.addEventListener('change', refaz); refaz();
+}
+
+/* ---------- formulários ---------- */
+function formCrianca(c){
+  abrirForm({titulo: c ? 'Editar criança' : 'Nova criança', fields: [
+    {name:'nome', label:'Nome', required:true, max:60, value:c?.nome},
+    {name:'icone', label:'Ícone', type:'icone', value:c?.icone}, {name:'cor', label:'Cor', type:'color', value:c?.cor || '#0f766e', par:true}, {name:'ano', label:'Ano de escolaridade', value:c?.ano, max:30, ph:'7.º ano'},
+    {name:'turma', label:'Turma', value:c?.turma, max:30, par:true}, {name:'escola', label:'Escola', value:c?.escola, max:100}],
+    extra: c && podeApagar('criancas') ? `<button type="button" class="btn per esq" data-act="apagar" data-t="criancas" data-id="${c.id}">🗑 Apagar</button>` : '',
+    aoGuardar: async v => { await gravar('criancas', c?.id, v); }});
+}
+function formHorario(h){
+  const at = h ? ativos('atividades').find(a => a.horario_id === h.id) : null;
+  const campos = [
+    {name:'nome', label:'Nome do horário', required:true, max:80, value:h?.nome || (ativos('horarios').some(x => x.crianca_id === S.ui.hCrianca && x.tipo === 'escolar') ? '' : 'Horário escolar'), ph:'Ex.: Horário escolar, Futebol, Explicações'},
+    {name:'tipo', label:'Tipo', type:'select', options: optsIdx(Object.entries(TIPOS_HORARIO)), value:h?.tipo || 'escolar'},
+    {name:'crianca_id', label:'De quem é', type:'select', options: criancaOpts(true), value: h ? (h.crianca_id || '') : S.ui.hCrianca},
+    {name:'cor', label:'Cor', type:'color', value:h?.cor || '#d99a1b', par:true}, {name:'ativo', label:'Horário em uso', type:'checkbox', value:h ? h.ativo : true},
+    {name:'valido_de', label:'Válido desde', type:'date', value:h?.valido_de, par:true}, {name:'valido_ate', label:'Válido até', type:'date', value:h?.valido_ate},
+    {name:'a_local', label:'Atividade: local', value:at?.local, max:120}, {name:'a_equip', label:'Atividade: equipamento a levar', value:at?.equipamento, max:300},
+    {name:'a_cnome', label:'Contacto (treinador/professor)', value:at?.contacto_nome, max:80, par:true}, {name:'a_ctel', label:'Telefone', type:'tel', value:at?.contacto_tel, max:30},
+    {name:'a_leva', label:'Quem leva', value:at?.quem_leva, max:60, par:true}, {name:'a_busca', label:'Quem vai buscar', value:at?.quem_busca, max:60},
+    {name:'a_notas', label:'Notas da atividade', type:'textarea', value:at?.notas, max:500}];
+  abrirForm({titulo: h ? 'Editar horário' : 'Novo horário', fields: campos,
+    aviso: 'Os campos "Atividade…" são opcionais e servem para futebol, explicações, etc.',
+    extra: h && podeApagar('horarios') ? `<button type="button" class="btn per esq" data-act="apagar" data-t="horarios" data-id="${h.id}">🗑 Apagar</button>` : '',
+    aoGuardar: async v => {
+      if (v.valido_de && v.valido_ate && v.valido_ate < v.valido_de) { toast('A data final é anterior à inicial.', 'err'); return false; }
+      const obj = {nome:v.nome, tipo:v.tipo, crianca_id:v.crianca_id, cor:v.cor, ativo:v.ativo, valido_de:v.valido_de, valido_ate:v.valido_ate};
+      let id = h?.id;
+      if (id) await atualiza('horarios', id, obj);
+      else id = (await run(S.sb.from('horarios').insert({...obj, familia_id:S.fam}).select().single())).id;
+      const det = {local:v.a_local, equipamento:v.a_equip, contacto_nome:v.a_cnome, contacto_tel:v.a_ctel, quem_leva:v.a_leva, quem_busca:v.a_busca, notas:v.a_notas};
+      if (Object.values(det).some(Boolean) || at) {
+        if (at) await atualiza('atividades', at.id, det); else await run(S.sb.from('atividades').insert({...det, horario_id:id, familia_id:S.fam}).select().single());
+      }
+      S.ui.hHorario = id; if (v.crianca_id) S.ui.hCrianca = v.crianca_id;
+      await Promise.all([recarregar('horarios'), recarregar('atividades'), recarregar('blocos_horario')]);
+    }});
+}
+function formBloco(b, diaPadrao){
+  const hor = porId('horarios', b ? b.horario_id : S.ui.hHorario); if (!hor) return;
+  const escolar = hor.crianca_id && hor.tipo !== 'atividade';
+  const campos = [
+    {name:'dia_semana', label:'Dia da semana', type:'select', options: DIAS_LONGO.map((n,i) => ({v:i+1, l:n})), value:b?.dia_semana || diaPadrao || dow(new Date())},
+    {name:'hora_inicio', label:'Início', type:'time', required:true, value:b ? hh(b.hora_inicio) : '', par:true}, {name:'hora_fim', label:'Fim', type:'time', required:true, value:b ? hh(b.hora_fim) : ''}];
+  if (escolar) campos.push({name:'disciplina_id', label:'Disciplina', type:'select', options: discOpts(hor.crianca_id), value:b?.disciplina_id || ''});
+  campos.push({name:'titulo', label: escolar ? 'Título (se vazio usa a disciplina)' : 'Título', value:b?.titulo, max:80, required:!escolar},
+    {name:'sala', label:'Sala', value:b?.sala, max:40, par:true}, {name:'local', label:'Local', value:b?.local, max:100},
+    {name:'material', label:'Material a levar', value:b?.material, max:300, ph:'Ex.: calculadora, fato de treino'},
+    {name:'notas', label:'Notas', type:'textarea', value:b?.notas, max:500}, {name:'cor', label:'Cor (opcional)', type:'color', value:b?.cor || hor.cor});
+  const extra = b ? `${podeApagar('blocos_horario') ? `<button type="button" class="btn per esq" data-act="apagar" data-t="blocos_horario" data-id="${b.id}">🗑 Apagar</button>` : ''}
+    <button type="button" class="btn" data-act="bloco-alteracao" data-id="${b.id}">Só num dia…</button>` : '';
+  abrirForm({titulo: b ? 'Editar bloco' : 'Novo bloco', fields:campos, extra, aoGuardar: async v => {
+    v.dia_semana = Number(v.dia_semana);
+    if (!v.titulo && v.disciplina_id) v.titulo = nomeDisc(v.disciplina_id);
+    if (!v.titulo) { toast('Escolhe a disciplina ou escreve um título.', 'err'); return false; }
+    if (v.hora_fim <= v.hora_inicio) { toast('A hora de fim tem de ser depois do início.', 'err'); return false; }
+    if (sobrepoe(hor.id, v.dia_semana, v.hora_inicio, v.hora_fim, b?.id) && !(await confirmar('Este bloco sobrepõe-se a outro nesse dia. Guardar mesmo assim?'))) return false;
+    if (!escolar) delete v.disciplina_id;
+    if (v.cor === hor.cor) v.cor = null;
+    await gravar('blocos_horario', b?.id, b ? v : {...v, horario_id: hor.id});
+    S.ui.hDia = v.dia_semana;
+  }});
+}
+function formAlteracao(b){
+  let d = new Date(); while (dow(d) !== b.dia_semana) d = addDias(d, 1);
+  abrirForm({titulo:`Só num dia: ${b.titulo}`, fields:[
+    {name:'data', label:'Data', type:'date', required:true, value:isoDate(d)},
+    {name:'tipo', label:'O que acontece', type:'select', value:'suprimida', options:[{v:'suprimida',l:'Não há aula/atividade'},{v:'substituida',l:'Substituição'},{v:'sala',l:'Mudou de sala'},{v:'nota',l:'Apenas uma nota'}]},
+    {name:'nova_sala', label:'Nova sala', max:40}, {name:'nota', label:'Nota', max:300}],
+    aviso:'Não altera o horário normal, só esse dia.',
+    aoGuardar: async v => {
+      if (v.data && dow(parseD(v.data)) !== b.dia_semana && !(await confirmar(`Essa data é ${DIAS_LONGO[dow(parseD(v.data))-1].toLowerCase()}, mas o bloco é à ${DIAS_LONGO[b.dia_semana-1].toLowerCase()}. Continuar?`))) return false;
+      await gravar('alteracoes_dia', null, {...v, bloco_id:b.id});
+    }});
+}
+function formTpc(t){
+  const filho = ehFilho();
+  const cid = t?.crianca_id || (filho ? S.me.crianca_id : (S.ui.eCrianca && S.ui.eCrianca !== 'todos' ? S.ui.eCrianca : criancas()[0]?.id));
+  const campos = [];
+  if (!filho) campos.push({name:'crianca_id', label:'Para quem', type:'select', options:criancaOpts(), value:cid});
+  campos.push({name:'disciplina_id', label:'Disciplina', type:'select', options:discOpts(cid), value:t?.disciplina_id || ''},
+    {name:'titulo', label:'O que é preciso fazer', required:true, max:120, value:t?.titulo},
+    {name:'descricao', label:'Detalhes', type:'textarea', max:1000, value:t?.descricao},
+    {name:'prazo', label:'Para quando', type:'date', value:t?.prazo, par:true},
+    {name:'prioridade', label:'Prioridade', type:'select', value:t?.prioridade || 2, options:[{v:1,l:'Urgente'},{v:2,l:'Normal'},{v:3,l:'Sem pressa'}]});
+  const form = abrirForm({titulo: t ? 'Editar TPC' : filho ? 'Propor um TPC' : 'Novo TPC', fields:campos,
+    aviso: filho ? 'O principal vai confirmar antes de aparecer na lista.' : '',
+    aoGuardar: async v => {
+      v.prioridade = Number(v.prioridade);
+      if (filho) await gravar('tpc', null, {...v, crianca_id:S.me.crianca_id, estado:'por_confirmar'});
+      else if (t) await gravar('tpc', t.id, v); else await gravar('tpc', null, {...v, estado:'pendente'});
+      if (filho) toast('Proposta enviada. Aguarda a confirmação.', 'ok');
+    }});
+  ligarDisciplinas(form, t?.disciplina_id);
+}
+function formTeste(t){
+  const filho = ehFilho();
+  const cid = t?.crianca_id || (filho ? S.me.crianca_id : (S.ui.eCrianca && S.ui.eCrianca !== 'todos' ? S.ui.eCrianca : criancas()[0]?.id));
+  const campos = [];
+  if (!filho) campos.push({name:'crianca_id', label:'Para quem', type:'select', options:criancaOpts(), value:cid});
+  campos.push({name:'disciplina_id', label:'Disciplina', type:'select', options:discOpts(cid), value:t?.disciplina_id || ''},
+    {name:'tipo', label:'Tipo', type:'select', options:optsIdx(Object.entries(TIPOS_TESTE)), value:t?.tipo || 'teste'},
+    {name:'titulo', label:'Título', required:true, max:120, value:t?.titulo, ph:'Ex.: Teste de Matemática'},
+    {name:'data', label:'Data', type:'date', required:true, value:t?.data, par:true}, {name:'hora', label:'Hora', type:'time', value:t ? hh(t.hora) : ''},
+    {name:'materia', label:'Matéria / o que estudar', type:'textarea', max:1000, value:t?.materia});
+  if (!filho && t) campos.push({name:'resultado', label:'Resultado', type:'number', step:'0.01', min:0, value:t.resultado, par:true},
+    {name:'escala', label:'Escala', type:'select', value:t.escala || '', options:[{v:'',l:'—'},{v:'1-5',l:'1 a 5'},{v:'0-20',l:'0 a 20'},{v:'%',l:'Percentagem'}]});
+  const form = abrirForm({titulo: t ? 'Editar teste' : filho ? 'Propor um teste' : 'Novo teste', fields:campos,
+    aviso: filho ? 'O principal vai confirmar antes de aparecer na lista.' : '',
+    aoGuardar: async v => {
+      if (v.resultado !== undefined && v.resultado !== null && !v.escala) { toast('Escolhe a escala do resultado.', 'err'); return false; }
+      if (filho) await gravar('testes', null, {...v, crianca_id:S.me.crianca_id, estado:'por_confirmar'});
+      else if (t) await gravar('testes', t.id, v); else await gravar('testes', null, {...v, estado:'confirmado'});
+      if (filho) toast('Proposta enviada. Aguarda a confirmação.', 'ok');
+    }});
+  ligarDisciplinas(form, t?.disciplina_id);
+}
+function formPedido(tipo){
+  const filho = ehFilho();
+  const campos = [{name:'tipo', label:'Sobre', type:'select', value:tipo || 'outro', options:[{v:'horario',l:'Horário'},{v:'tpc',l:'TPC'},{v:'teste',l:'Teste'},{v:'atividade',l:'Atividade'},{v:'outro',l:'Outro'}]}];
+  if (!filho && criancas().length) campos.push({name:'crianca_id', label:'Criança', type:'select', options:criancaOpts(true), value:S.ui.hCrianca});
+  campos.push({name:'mensagem', label:'O que queres pedir?', type:'textarea', required:true, max:500, ph:'Ex.: A aula de Português passou para as 11h'});
+  abrirForm({titulo:'Pedir uma alteração', fields:campos, rotulo:'Enviar pedido', aoGuardar: async v => {
+    await gravar('pedidos_alteracao', null, {...v, crianca_id: filho ? S.me.crianca_id : v.crianca_id});
+    toast('Pedido enviado ao principal.', 'ok');
+  }});
+}
+function formTarefa(){
+  const ms = (S.d.membros || []).filter(m => m.estado === 'ativo' && m.papel !== 'convidado');
+  abrirForm({titulo:'Novo afazer', fields:[{name:'titulo', label:'O que é preciso fazer', required:true, max:120},
+    {name:'atribuida_a', label:'De quem', type:'select', options:[{v:'',l:'Qualquer pessoa'}].concat(ms.map(m => ({v:m.id, l:m.nome})))},
+    {name:'prazo', label:'Até quando', type:'date'}, {name:'descricao', label:'Detalhes', type:'textarea', max:500}],
+    aoGuardar: async v => { await gravar('tarefas', null, v); }});
+}
+function formEvento(e){
+  abrirForm({titulo: e ? 'Editar data' : 'Nova data importante', fields:[
+    {name:'titulo', label:'O que é', required:true, max:120, value:e?.titulo, ph:'Ex.: Aniversário da avó'},
+    {name:'data', label:'Data', type:'date', required:true, value:e?.data, par:true}, {name:'hora', label:'Hora', type:'time', value:e ? hh(e.hora) : ''},
+    {name:'tipo', label:'Tipo', type:'select', value:e?.tipo || 'outro', options:[{v:'aniversario',l:'Aniversário'},{v:'consulta',l:'Consulta'},{v:'escola',l:'Escola'},{v:'outro',l:'Outro'}]},
+    {name:'anual', label:'Repete todos os anos', type:'checkbox', value:e?.anual},
+    {name:'aviso_dias', label:'Avisar quantos dias antes', type:'number', min:0, maxv:60, value:e?.aviso_dias ?? 1},
+    {name:'crianca_id', label:'Relacionado com', type:'select', options:criancaOpts(true), value:e?.crianca_id || ''},
+    {name:'nota', label:'Nota', type:'textarea', max:500, value:e?.nota}],
+    aoGuardar: async v => { v.aviso_dias = Number(v.aviso_dias ?? 1); await gravar('eventos', e?.id, v); }});
+}
+function formNota(n){
+  abrirForm({titulo: n ? 'Editar nota' : 'Nova nota', fields:[
+    {name:'tipo', label:'Tipo', type:'select', value:n?.tipo || 'nota', options:[{v:'interesse',l:'Interesse'},{v:'lembranca',l:'Lembrança'},{v:'nota',l:'Nota'}]},
+    {name:'titulo', label:'Título', required:true, max:120, value:n?.titulo, ph:'Ex.: A Ana gosta de dinossauros'},
+    {name:'texto', label:'Texto', type:'textarea', max:2000, value:n?.texto},
+    {name:'crianca_id', label:'Sobre', type:'select', options:criancaOpts(true), value:n?.crianca_id || ''},
+    {name:'visivel_filhos', label:'Os filhos podem ver', type:'checkbox', value:n ? n.visivel_filhos : true}],
+    aoGuardar: async v => { await gravar('notas', n?.id, v); }});
+}
+function formMembro(m){
+  const eu = m.user_id === S.user.id;
+  const campos = [{name:'nome', label:'Nome', required:true, max:60, value:m.nome}, {name:'icone', label:'Ícone', type:'icone', value:m.icone}];
+  if (!eu) campos.push({name:'papel', label:'Papel', type:'select', value:m.papel, options:optsIdx(Object.entries(PAPEIS))},
+    {name:'crianca_id', label:'Filho/a (se for um filho)', type:'select', options:criancaOpts(true).map(o => o.v === '' ? {v:'', l:'—'} : o), value:m.crianca_id || ''},
+    {name:'pode_editar_horarios', label:'Pode editar horários (adultos)', type:'checkbox', value:m.pode_editar_horarios});
+  abrirForm({titulo:'Editar membro', fields:campos,
+    extra: !eu ? `<button type="button" class="btn per esq" data-act="membro-remover" data-id="${m.id}">Remover acesso</button>` : '',
+    aoGuardar: async v => {
+      if (!eu && v.papel === 'filho' && !v.crianca_id) { toast('Escolhe qual é a criança deste filho.', 'err'); return false; }
+      await gravar('membros', m.id, eu ? {nome:v.nome, icone:v.icone} : {nome:v.nome, icone:v.icone, papel:v.papel, crianca_id: v.papel === 'filho' ? v.crianca_id : null, pode_editar_horarios: v.papel === 'adulto' && v.pode_editar_horarios});
+    }});
+}
+function formCodigo(){
+  abrirForm({titulo:'Gerar código de convite', rotulo:'Gerar', fields:[
+    {name:'papel', label:'Quem vai entrar', type:'select', value:'filho', options:[{v:'filho',l:'Filho'},{v:'adulto',l:'Adulto (ex.: marido/mulher)'},{v:'convidado',l:'Convidado (avós — só vê)'}]},
+    {name:'crianca_id', label:'Se for filho: qual criança', type:'select', options:criancaOpts(true).map(o => o.v === '' ? {v:'', l:'—'} : o), value:criancas()[0]?.id || ''},
+    {name:'horas', label:'Validade', type:'select', value:72, options:[{v:24,l:'24 horas'},{v:72,l:'3 dias'},{v:168,l:'7 dias'},{v:720,l:'30 dias'}]},
+    {name:'usos', label:'Quantas pessoas podem usar', type:'number', min:1, maxv:20, value:1}],
+    aoGuardar: async v => {
+      if (v.papel === 'filho' && !v.crianca_id) { toast('Escolhe a criança.', 'err'); return false; }
+      const cod = await run(S.sb.rpc('gerar_codigo', {p_familia:S.fam, p_papel:v.papel, p_crianca: v.papel === 'filho' ? v.crianca_id : null, p_validade_horas:Number(v.horas), p_usos:Number(v.usos || 1)}));
+      await recarregar('codigos_convite'); fecharModal(); mostrarCodigo(cod, v.papel, Number(v.horas)); return false;
+    }});
+}
+function mostrarCodigo(cod, pap, horas){
+  const texto = `Entra na nossa app da família:\n${urlApp()}\n\nO teu código: ${cod}\n(escolhe "Tenho um código" e escreve o teu nome)`;
+  abrirModal(`<h2>Código gerado</h2><div class="cod">${esc(cod)}</div>
+    <p class="mut peq centro">${esc(PAPEIS[pap])} · válido ${horas >= 48 ? Math.round(horas/24) + ' dias' : horas + ' horas'}. Depois de a pessoa entrar, aprova o pedido em <b>Família → Quem está na família</b>.</p>
+    <div class="acoes" style="justify-content:center"><button class="btn" data-act="copiar" data-v="${esc(texto)}">📋 Copiar mensagem</button>
+    <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(texto)}">WhatsApp</a>
+    ${navigator.share ? `<button class="btn" data-act="partilhar" data-v="${esc(texto)}">Partilhar…</button>` : ''}<button class="btn pri" data-act="fechar">Fechar</button></div>`);
+}
+function modalDisciplinas(cid){
+  const c = crianca(cid); if (!c) return;
+  const l = ativos('disciplinas').filter(d => d.crianca_id === cid);
+  abrirModal(`<h2>Disciplinas — ${esc(c.nome)}</h2>${l.length ? `<ul class="lista">${l.map(d => `<li><div class="corpo">${pt(d.cor)} ${esc(d.nome)}</div>
+    ${podeApagar('disciplinas') ? `<button class="btn peq" data-act="apagar-disc" data-id="${d.id}" data-c="${cid}" aria-label="Apagar">🗑</button>` : ''}</li>`).join('')}</ul>` : '<div class="vazio">Ainda sem disciplinas.</div>'}
+    <form data-submit="disc-nova" data-c="${cid}" class="inl" style="margin-top:10px"><input name="nome" required maxlength="60" placeholder="Nova disciplina (ex.: Matemática)" aria-label="Nova disciplina" style="flex:3 1 160px"><input name="cor" type="color" value="#16a34a" aria-label="Cor" style="flex:0 0 56px;padding:3px">
+    <button class="btn pri">＋</button></form><div class="acoes"><button class="btn" data-act="fechar">Fechar</button></div>`);
+}
+function formLista(){
+  abrirForm({titulo:'Nova lista de compras', fields:[{name:'nome', label:'Nome', required:true, max:60, ph:'Ex.: Talho, Farmácia, Festa'}],
+    aoGuardar: async v => { await gravar('listas_compras', null, v); const n = (S.d.listas_compras || []).find(l => l.nome === v.nome && !l.apagado_em); if (n) S.ui.lista = n.id; render(true); }});
+}
+function formResolver(id, r){
+  abrirForm({titulo: r === 'aceite' ? 'Aceitar pedido' : 'Recusar pedido', rotulo: r === 'aceite' ? 'Aceitar' : 'Recusar', fields:[{name:'resposta', label:'Resposta (opcional)', type:'textarea', max:300}],
+    aoGuardar: async v => { await gravar('pedidos_alteracao', id, {estado:r, resposta:v.resposta}); }});
+}
+async function carregarHist(){
+  try { S.hist = await run(S.sb.from('itens_compra').select('*').eq('familia_id', S.fam).eq('lista_id', S.ui.lista).not('concluido_em', 'is', null).is('apagado_em', null).order('concluido_em', {ascending:false}).limit(40)); render(true); } catch {}
+}
+
+
+/* ---------- imprimir e partilhar ---------- */
+function imprimir(html, paisagem){
+  let p = document.getElementById('print');
+  if (!p) { p = document.createElement('div'); p.id = 'print'; document.body.appendChild(p); }
+  p.innerHTML = `<style>@page{size:A4 ${paisagem ? 'landscape' : 'portrait'};margin:${paisagem ? 10 : 14}mm}</style>` + html;
+  fecharModal();
+  setTimeout(() => { try { window.print(); } catch { toast('Não foi possível abrir a impressão neste dispositivo.', 'err'); } }, 80);
+}
+window.addEventListener('afterprint', () => { const p = document.getElementById('print'); if (p) p.innerHTML = ''; });
+
+function itensDaLista(lid){
+  const l = ativos('itens_compra').filter(i => i.lista_id === lid && !i.concluido_em);
+  const porCat = arr => CATEGORIAS.concat([...new Set(arr.map(i => i.categoria))].filter(x => !CATEGORIAS.includes(x))).map(c => [c, arr.filter(i => i.categoria === c)]).filter(([, x]) => x.length);
+  return {por: porCat(l.filter(i => !i.no_cesto)), cesto: l.filter(i => i.no_cesto)};
+}
+const qtd = i => i.quantidade ? ` (${i.quantidade})` : '';
+function textoLista(lid){
+  const lista = porId('listas_compras', lid), {por, cesto} = itensDaLista(lid);
+  let t = `🛒 ${lista?.nome || 'Compras'} — ${fmtData(hoje(), {day:'numeric', month:'long'})}\n`;
+  t += '\nPor comprar:\n' + (por.length ? por.map(([c, l]) => `— ${c} —\n` + l.map(i => `☐ ${i.nome}${qtd(i)}`).join('\n')).join('\n') : '(nada)');
+  if (cesto.length) t += '\n\nJá comprado:\n' + cesto.map(i => `☑ ${i.nome}${qtd(i)}`).join('\n');
+  return t;
+}
+function htmlLista(lid){
+  const lista = porId('listas_compras', lid), {por, cesto} = itensDaLista(lid);
+  const li = (i, on) => `<div class="p-it ${on ? 'on' : ''}"><span class="p-box">${on ? '✓' : ''}</span>${esc(i.nome)}${esc(qtd(i))}</div>`;
+  return `<h1>🛒 ${esc(lista?.nome || 'Compras')}</h1><div class="p-sub">${esc(S.famNome)} · ${esc(fmtData(hoje(), {day:'numeric', month:'long', year:'numeric'}))}</div>
+    <h2>Por comprar</h2>${por.length ? por.map(([c, l]) => `<div style="margin-top:8px"><b>${esc(c)}</b></div>${l.map(i => li(i, false)).join('')}`).join('') : '<div>Nada.</div>'}
+    ${cesto.length ? `<h2>Já comprado</h2>${cesto.map(i => li(i, true)).join('')}` : ''}`;
+}
+function modalPartilhar(lid){
+  abrirModal(`<h2>Partilhar lista</h2><p class="mut peq">Podes editar o texto antes de enviar.</p>
+    <textarea id="txt-partilha" rows="12" style="width:100%;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)">${esc(textoLista(lid))}</textarea>
+    <div class="acoes"><button class="btn" data-act="txt-copiar">📋 Copiar</button><button class="btn" data-act="txt-whats">WhatsApp</button>
+    ${navigator.share ? '<button class="btn" data-act="txt-partilhar">Partilhar…</button>' : ''}<button class="btn pri" data-act="fechar">Fechar</button></div>`);
+}
+function htmlHorario(h){
+  const bl = ativos('blocos_horario').filter(b => b.horario_id === h.id);
+  const c = h.crianca_id ? crianca(h.crianca_id) : null, at = ativos('atividades').find(a => a.horario_id === h.id);
+  const nd = bl.some(b => b.dia_semana === 7) ? 7 : bl.some(b => b.dia_semana === 6) ? 6 : 5;
+  const dias = DIAS_LONGO.slice(0, nd).map((n, i) => [n, i + 1]);
+  const val = h.valido_de || h.valido_ate ? ' · Válido ' + (h.valido_de ? 'desde ' + fmtData(h.valido_de, {day:'numeric', month:'short', year:'numeric'}) : '') + (h.valido_ate ? ' até ' + fmtData(h.valido_ate, {day:'numeric', month:'short', year:'numeric'}) : '') : '';
+  const info = at ? [at.local && 'Local: ' + at.local, at.equipamento && 'Levar: ' + at.equipamento, at.quem_leva && 'Leva: ' + at.quem_leva, at.quem_busca && 'Busca: ' + at.quem_busca, at.contacto_nome && 'Contacto: ' + at.contacto_nome + (at.contacto_tel ? ' ' + at.contacto_tel : '')].filter(Boolean).join(' · ') : '';
+  return `<div class="p-pag"><h1>${esc(h.nome)}${c ? ' — ' + esc(c.nome) : ''}</h1><div class="p-sub">${esc(TIPOS_HORARIO[h.tipo]?.split(' (')[0] || '')}${esc(val)}${c?.ano ? ' · ' + esc(c.ano) : ''}${c?.turma ? ' ' + esc(c.turma) : ''}${info ? '<br>' + esc(info) : ''}</div>
+    <table><thead><tr>${dias.map(([n]) => `<th>${n}</th>`).join('')}</tr></thead><tbody><tr>${dias.map(([, d]) => `<td>${bl.filter(b => b.dia_semana === d).sort((a, b) => hh(a.hora_inicio) < hh(b.hora_inicio) ? -1 : 1).map(b =>
+      `<div class="p-bl" style="--c:${esc(b.cor || h.cor)}"><b>${hh(b.hora_inicio)}–${hh(b.hora_fim)}</b>${esc(b.titulo)}${b.sala ? '<br>Sala ' + esc(b.sala) : ''}${b.local ? '<br>' + esc(b.local) : ''}${b.material ? '<br>🎒 ' + esc(b.material) : ''}</div>`).join('') || '&nbsp;'}</td>`).join('')}</tr></tbody></table></div>`;
+}
+
+function formPerfil(){
+  abrirForm({titulo:'O meu nome e ícone', fields:[{name:'nome', label:'O meu nome', required:true, max:60, value:S.me.nome}, {name:'icone', label:'Ícone', type:'icone', value:S.me.icone}],
+    aoGuardar: async v => {
+      await run(S.sb.rpc('meu_perfil', {p_familia:S.fam, p_nome:v.nome, p_icone:v.icone}));
+      S.me.nome = v.nome; S.me.icone = v.icone; await recarregar('membros');
+    }});
+}
+
+/* ---------- ações por clique ---------- */
+const ACOES = {
+  'compras-imprimir': d => imprimir(htmlLista(d.id), false),
+  'compras-partilhar': d => modalPartilhar(d.id),
+  'txt-copiar': async () => { try { await navigator.clipboard.writeText($('#txt-partilha').value); toast('Copiado.', 'ok'); } catch { $('#txt-partilha').select(); toast('Seleciona o texto e copia.', ''); } },
+  'txt-whats': () => window.open('https://wa.me/?text=' + encodeURIComponent($('#txt-partilha').value), '_blank', 'noopener'),
+  'txt-partilhar': () => navigator.share({text: $('#txt-partilha').value}).catch(() => {}),
+  'horario-imprimir': d => {
+    const h = porId('horarios', d.id); if (!h) return;
+    const outros = ativos('horarios').filter(x => x.crianca_id === h.crianca_id && x.ativo);
+    if (outros.length < 2) return imprimir(htmlHorario(h), true);
+    abrirModal(`<h2>Imprimir</h2><div class="acoes" style="flex-direction:column;align-items:stretch">
+      <button class="btn pri" data-act="imprimir-h" data-id="${h.id}">Só "${esc(h.nome)}"</button>
+      <button class="btn" data-act="imprimir-todos" data-id="${h.id}">Todos os horários ativos (${outros.length}, uma página cada)</button>
+      <button class="btn" data-act="fechar">Cancelar</button></div>`);
+  },
+  'imprimir-h': d => imprimir(htmlHorario(porId('horarios', d.id)), true),
+  'imprimir-todos': d => { const h = porId('horarios', d.id); imprimir(ativos('horarios').filter(x => x.crianca_id === h.crianca_id && x.ativo).sort((a, b) => (a.tipo === 'escolar' ? 0 : 1) - (b.tipo === 'escolar' ? 0 : 1)).map(htmlHorario).join(''), true); },
+  'perfil-editar': () => formPerfil(),
+  'pick-icone': (d, el) => { const i = el.closest('.fld').querySelector('input'); i.value = d.v; i.focus(); },
+  'recarregar-pagina': () => location.reload(),
+  'fechar': () => fecharModal(),
+  'sair': () => sair(),
+  'verificar-pendente': () => depoisLogin(),
+  'aba': d => { S.ui.tab = d.aba; render(); },
+  'ir': d => { S.ui.tab = d.aba; render(); },
+  'dia-': () => { S.ui.off--; render(true); }, 'dia0': () => { S.ui.off = 0; render(true); }, 'dia+': () => { S.ui.off++; render(true); },
+  'h-crianca': d => { S.ui.hCrianca = d.id; S.ui.hHorario = null; render(true); },
+  'h-horario': d => { S.ui.hHorario = d.id; render(true); },
+  'h-dia': d => { S.ui.hDia = Number(d.dia); render(true); },
+  'e-aba': d => { S.ui.eTab = d.aba; render(true); },
+  'e-crianca': d => { S.ui.eCrianca = d.id; render(true); },
+  'c-lista': d => { S.ui.lista = d.id; S.hist = null; render(true); },
+  'horario-novo': () => formHorario(null),
+  'horario-editar': d => formHorario(porId('horarios', d.id)),
+  'bloco-novo': d => formBloco(null, Number(d.dia)),
+  'bloco': d => {
+    const b = porId('blocos_horario', d.id); if (!b) return;
+    if (podeHorarios()) return formBloco(b);
+    const h = porId('horarios', b.horario_id);
+    abrirModal(`<h2>${esc(b.titulo)}</h2><p class="mut">${esc(DIAS_LONGO[b.dia_semana-1])}, ${hh(b.hora_inicio)}–${hh(b.hora_fim)} · ${esc(h?.nome || '')}</p>
+      ${[b.sala && 'Sala: ' + b.sala, b.local && 'Local: ' + b.local, b.material && '🎒 ' + b.material, b.notas].filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('')}
+      <div class="acoes"><button class="btn" data-act="fechar">Fechar</button>${ehPais() || ehFilho() ? '<button class="btn pri" data-act="pedido-novo" data-tipo="horario">✋ Pedir alteração</button>' : ''}</div>`);
+  },
+  'bloco-alteracao': d => { const b = porId('blocos_horario', d.id); fecharModal(); formAlteracao(b); },
+  'tpc-novo': () => formTpc(null), 'tpc-editar': d => formTpc(porId('tpc', d.id)),
+  'teste-novo': () => formTeste(null), 'teste-editar': d => formTeste(porId('testes', d.id)),
+  'tpc-confirmar': d => otimista('tpc', d.id, {estado:'confirmado'}),
+  'proposta-aprovar': d => d.t === 'tpc' ? otimista('tpc', d.id, {estado:'pendente'}) : otimista('testes', d.id, {estado:'confirmado'}),
+  'pedido-novo': d => { fecharModal(); formPedido(d.tipo); },
+  'pedido-resolver': d => formResolver(d.id, d.r),
+  'lista-nova': () => formLista(),
+  'concluir': async d => {
+    const n = await run(S.sb.rpc('concluir_compras', {p_lista:d.id}));
+    await recarregar('itens_compra'); if (S.ui.verHist) await carregarHist();
+    toast(n ? `${n} produto(s) passaram para o histórico.` : 'Não havia nada riscado.', n ? 'ok' : '');
+  },
+  'item-repetir': async d => {
+    const i = (S.hist || []).find(x => x.id === d.id); if (!i) return;
+    await gravar('itens_compra', null, {lista_id:i.lista_id, nome:i.nome, quantidade:i.quantidade, categoria:i.categoria}); toast(`"${i.nome}" voltou à lista.`, 'ok');
+  },
+  'apagar': async (d) => {
+    const t = d.t, x = porId(t, d.id); if (!x) return;
+    const pesado = ['criancas','horarios','blocos_horario','disciplinas','listas_compras'].includes(t);
+    if (pesado && !(await confirmar('Apagar? Fica na lixeira durante 30 dias e podes restaurar.', 'Apagar', true))) return;
+    fecharModal();
+    const agora = new Date().toISOString(), antes = x.apagado_em;
+    x.apagado_em = agora; render(true);
+    try { await atualiza(t, d.id, {apagado_em:agora}); await recarregar(t);
+      toast('Apagado.', '', {rotulo:'Desfazer', fn: async () => { try { await atualiza(t, d.id, {apagado_em:null}); await recarregar(t); } catch (e) { toast(msgErro(e), 'err'); } }});
+    } catch (e) { x.apagado_em = antes; render(true); toast(msgErro(e), 'err'); }
+  },
+  'apagar-disc': async d => {
+    const x = porId('disciplinas', d.id); if (!x) return;
+    try { await atualiza('disciplinas', d.id, {apagado_em:new Date().toISOString()}); await recarregar('disciplinas'); modalDisciplinas(d.c); } catch (e) { toast(msgErro(e), 'err'); }
+  },
+  'restaurar': async d => { await atualiza(d.t, d.id, {apagado_em:null}); await recarregar(d.t); toast('Restaurado.', 'ok'); },
+  'esvaziar': async () => {
+    if (!(await confirmar('Apagar de vez tudo o que está na lixeira há mais de 30 dias? Não dá para desfazer.', 'Apagar de vez', true))) return;
+    const n = await run(S.sb.rpc('limpar_lixeira', {p_familia:S.fam})); await carregarTudo(); render(true); toast(`${n} item(ns) apagados de vez.`, 'ok');
+  },
+  'membro-aprovar': d => gravar('membros', d.id, {estado:'ativo'}).then(() => toast('Aprovado.', 'ok')),
+  'membro-remover': async d => {
+    const m = porId('membros', d.id);
+    if (!(await confirmar(`Remover o acesso de ${m?.nome || 'esta pessoa'}?`, 'Remover', true))) return;
+    await gravar('membros', d.id, {estado:'removido'}); fecharModal(); toast('Acesso removido.', 'ok');
+  },
+  'membro-editar': d => formMembro(porId('membros', d.id)),
+  'codigo-novo': () => formCodigo(),
+  'codigo-partilhar': d => { const c = porId('codigos_convite', d.id); if (c) mostrarCodigo(codigoBonito(c.codigo), c.papel, Math.max(1, Math.round((new Date(c.expira_em) - new Date()) / 3600000))); },
+  'codigo-desativar': async d => { await gravar('codigos_convite', d.id, {ativo:false}); toast('Código desativado.', 'ok'); },
+  'copiar': async d => { try { await navigator.clipboard.writeText(d.v); toast('Copiado.', 'ok'); } catch { toast('Não foi possível copiar.', 'err'); } },
+  'partilhar': d => navigator.share({text:d.v}).catch(() => {}),
+  'crianca-nova': () => formCrianca(null), 'crianca-editar': d => formCrianca(porId('criancas', d.id)),
+  'disciplinas': d => modalDisciplinas(d.id),
+  'tarefa-nova': () => formTarefa(),
+  'evento-novo': () => formEvento(null), 'evento-editar': d => formEvento(porId('eventos', d.id)),
+  'nota-nova': () => formNota(null), 'nota-editar': d => formNota(porId('notas', d.id)),
+  'trocar-familia': async d => { const m = S.memberships.find(x => x.familia_id === d.id); if (m) { S.carregado = false; await entrarFamilia(m); } },
+  'instalar': async () => { const e = window.__instalar; if (!e) return; e.prompt(); await e.userChoice; window.__instalar = null; render(true); },
+  'procurar-versao': async () => { await verificarVersao(false); },
+  'atualizar': async () => { await carregarTudo(); render(true); toast('Atualizado.', 'ok'); }
+};
+
+Object.assign(ACOES, AJUDA_ACOES);
+
+/* ---------- alterações por clique em caixas de seleção ---------- */
+const MUDANCAS = {
+  'cesto': (d, el) => otimista('itens_compra', d.id, el.checked ? {no_cesto:true, no_cesto_por:S.user.id, no_cesto_em:new Date().toISOString()} : {no_cesto:false, no_cesto_por:null, no_cesto_em:null}, {no_cesto: el.checked}),
+  'tpc-marcar': (d, el) => {
+    const novo = ehFilho() ? (el.checked ? 'feito' : 'pendente') : (el.checked ? 'confirmado' : 'pendente');
+    return otimista('tpc', d.id, {estado:novo}, {estado:novo});
+  },
+  'tarefa-marcar': (d, el) => otimista('tarefas', d.id, {feito:el.checked}, {feito:el.checked})
+};
+
+/* ---------- formulários simples ---------- */
+const SUBMETER = {
+  'guardar-cfg': async (f) => {
+    const url = f.url.value.trim().replace(/\/+$/, ''), key = f.key.value.trim();
+    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) throw new Error('O URL deve ser do tipo https://xxxx.supabase.co');
+    localStorage.setItem(CFG_KEY, JSON.stringify({url, key})); location.reload();
+  },
+  'entrar-principal': async (f, e) => {
+    const email = f.email.value.trim(), pass = f.pass.value, modo = e.submitter?.value || 'entrar';
+    if (modo === 'criar') {
+      const r = await registarPrincipal(email, pass);
+      if (r === 'confirmar') toast('Enviámos um email para confirmares a conta. Depois volta aqui e escolhe "Entrar".', 'ok');
+    } else await entrarPrincipal(email, pass);
+  },
+  'entrar-codigo': async f => { await entrarComCodigo(f.nome.value.trim(), f.codigo.value.trim()); },
+  'criar-familia': async f => { await criarFamilia(f.familia.value.trim(), f.nome.value.trim()); },
+  'item-novo': async (f) => {
+    const nome = f.nome.value.trim(); if (!nome) return;
+    S.ui.cat = f.cat.value;
+    await gravar('itens_compra', null, {lista_id:S.ui.lista, nome, quantidade:f.qtd.value.trim() || null, categoria:f.cat.value});
+    f.nome.value = ''; f.qtd.value = ''; setTimeout(() => $('[data-keep="novo-item"]')?.focus(), 0);
+  },
+  'disc-nova': async (f) => {
+    const cid = f.dataset.c;
+    await run(S.sb.from('disciplinas').insert({familia_id:S.fam, crianca_id:cid, nome:f.nome.value.trim(), cor:f.cor.value}).select().single());
+    await recarregar('disciplinas'); modalDisciplinas(cid);
+  }
+};
+
+/* ---------- ligação dos eventos ---------- */
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const fn = ACOES[el.dataset.act]; if (!fn) return;
+  if (el.tagName === 'A') return;
+  e.preventDefault();
+  try { await fn(el.dataset, el, e); } catch (err) { toast(msgErro(err), 'err'); }
+});
+document.addEventListener('change', async e => {
+  const el = e.target.closest('[data-change]'); if (!el) return;
+  const fn = MUDANCAS[el.dataset.change]; if (!fn) return;
+  try { await fn(el.dataset, el, e); } catch (err) { toast(msgErro(err), 'err'); }
+});
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('form[data-submit]'); if (!f) return;
+  e.preventDefault();
+  const fn = SUBMETER[f.dataset.submit]; if (!fn) return;
+  const botoes = f.querySelectorAll('button'); botoes.forEach(b => b.disabled = true);
+  try { await fn(f, e); } catch (err) { toast(msgErro(err), 'err'); }
+  finally { botoes.forEach(b => b.isConnected && (b.disabled = false)); }
+});
+document.addEventListener('toggle', e => {
+  const d = e.target; if (!(d instanceof HTMLDetailsElement)) return;
+  if (d.dataset.sec) (S.ui.secs ||= {})[d.dataset.sec] = d.open;
+  if (d.dataset.actToggle === 'hist') { S.ui.verHist = d.open; if (d.open) carregarHist(); }
+}, true);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__instalar = e; if (S.carregado) render(true); });
+window.addEventListener('offline', () => toast('Estás sem internet. Algumas ações vão falhar.', 'err'));
+window.addEventListener('online', () => { toast('Ligação reposta.', 'ok'); if (S.carregado) carregarTudo().then(() => render(true)).catch(() => {}); });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+
+</script>
+</body>
+</html>
