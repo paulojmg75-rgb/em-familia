@@ -730,18 +730,19 @@ function linhaTpc(t, completa=true){
       ${t.estado === 'feito' && ehPais() ? `<button class="btn peq" data-act="tpc-confirmar" data-id="${t.id}">✔ Confirmar</button>` : ''}
       ${t.estado === 'confirmado' ? '<span class="tag ok">Confirmado</span>' : t.estado === 'feito' ? '<span class="tag">Feito</span>' : ''}
       ${t.estado === 'por_confirmar' && ehPais() ? `<button class="btn peq pri" data-act="proposta-aprovar" data-t="tpc" data-id="${t.id}">Aprovar</button>` : ''}</div></div>
-    ${completa && ehPais() ? `<button class="btn peq" data-act="tpc-editar" data-id="${t.id}" aria-label="Editar">✏️</button>` : ''}
+    ${completa && (ehPais() || (ehFilho() && t.estado !== 'confirmado' && t.estado !== 'por_confirmar')) ? `<button class="btn peq" data-act="tpc-editar" data-id="${t.id}" aria-label="Editar">✏️</button>` : ''}
     ${completa && podeApagar('tpc') ? `<button class="btn peq" data-act="apagar" data-t="tpc" data-id="${t.id}" aria-label="Apagar">🗑</button>` : ''}</li>`;
 }
 function linhaTeste(t, completa=true){
   const n = diasAte(t.data), c = crianca(t.crianca_id);
-  return `<li><div class="corpo"><div class="tit"><b>${esc(t.titulo)}</b> <span class="tag">${esc(TIPOS_TESTE[t.tipo])}</span> ${t.estado === 'por_confirmar' ? '<span class="tag warn">Por confirmar</span>' : ''}</div>
+  return `<li><div class="corpo"><div class="tit"><b>${esc(t.titulo)}</b> <span class="tag">${esc(TIPOS_TESTE[t.tipo])}</span> ${t.modalidade === 'grupo' ? '<span class="tag">👥 Em grupo</span>' : t.modalidade === 'individual' ? '<span class="tag">👤 Individual</span>' : ''} ${t.estado === 'por_confirmar' ? '<span class="tag warn">Por confirmar</span>' : ''}</div>
     <div class="mut peq">${[nomeDisc(t.disciplina_id), completa && criancas().length > 1 && c ? c.nome : '', fmtData(t.data) + (t.hora ? ' · ' + hh(t.hora) : '')].filter(Boolean).map(esc).join(' · ')}</div>
+    ${t.modalidade === 'grupo' && t.colegas && completa ? `<div class="peq" style="margin-top:2px">👥 ${esc(t.colegas)}</div>` : ''}
     ${t.materia && completa ? `<div class="peq" style="margin-top:2px">📖 ${esc(t.materia)}</div>` : ''}
     ${t.resultado !== null && t.resultado !== undefined ? `<div class="peq"><span class="tag ok">Resultado: ${esc(String(t.resultado).replace('.', ','))}${t.escala ? ' (' + esc(t.escala) + ')' : ''}</span></div>` : ''}
     ${t.estado === 'por_confirmar' && ehPais() ? `<div style="margin-top:4px"><button class="btn peq pri" data-act="proposta-aprovar" data-t="testes" data-id="${t.id}">Aprovar</button></div>` : ''}</div>
     <div style="text-align:right"><span class="tag ${n < 0 ? '' : n <= 2 ? 'err' : n <= 7 ? 'warn' : 'ok'}">${contagem(n)}</span>
-    ${completa && ehPais() ? `<div class="fila" style="justify-content:flex-end;margin-top:4px"><button class="btn peq" data-act="teste-editar" data-id="${t.id}" aria-label="Editar">✏️</button></div>` : ''}
+    ${completa && (ehPais() || ehFilho()) ? `<div class="fila" style="justify-content:flex-end;margin-top:4px"><button class="btn peq" data-act="teste-editar" data-id="${t.id}" aria-label="Editar">✏️</button></div>` : ''}
     ${completa && podeApagar('testes') ? `<div style="margin-top:4px"><button class="btn peq" data-act="apagar" data-t="testes" data-id="${t.id}" aria-label="Apagar">🗑</button></div>` : ''}</div></li>`;
 }
 function vEstudo(){
@@ -750,8 +751,8 @@ function vEstudo(){
   let cid = S.ui.eCrianca; if (cid !== 'todos' && !cs.some(c => c.id === cid)) cid = S.ui.eCrianca = cs.length > 1 ? 'todos' : cs[0].id;
   const doFiltro = x => cid === 'todos' || x.crianca_id === cid;
   const aba = S.ui.eTab;
-  let h = cab('Estudo', '', `<button class="btn pri" data-act="${aba==='tpc'?'tpc-novo':'teste-novo'}">${ehFilho() ? '✋ Propor' : '＋ Novo'} ${aba==='tpc'?'TPC':'teste'}</button>`);
-  h += `<div class="chips"><button class="chip" data-act="e-aba" data-aba="tpc" aria-pressed="${aba==='tpc'}">📝 TPC</button><button class="chip" data-act="e-aba" data-aba="testes" aria-pressed="${aba==='testes'}">🎯 Testes</button></div>`;
+  let h = cab('Estudo', '', `<button class="btn pri" data-act="${aba==='tpc'?'tpc-novo':'teste-novo'}">＋ Novo ${aba==='tpc'?'TPC':'teste / trabalho'}</button>`);
+  h += `<div class="chips"><button class="chip" data-act="e-aba" data-aba="tpc" aria-pressed="${aba==='tpc'}">📝 TPC</button><button class="chip" data-act="e-aba" data-aba="testes" aria-pressed="${aba==='testes'}">🎯 Testes e trabalhos</button></div>`;
   if (cs.length > 1) h += `<div class="chips" role="group" aria-label="Criança"><button class="chip" data-act="e-crianca" data-id="todos" aria-pressed="${cid==='todos'}">Todos</button>${cs.map(c => `<button class="chip" data-act="e-crianca" data-id="${c.id}" aria-pressed="${c.id===cid}">${avatar(c)} ${esc(c.nome)}</button>`).join('')}</div>`;
   if (aba === 'tpc') {
     const l = ativos('tpc').filter(doFiltro);
@@ -909,7 +910,7 @@ const INTRO = {
     ['🏠', 'O teu dia', 'No ecrã <b>Hoje</b> vês as tuas aulas e atividades e o que meter na <b>mochila</b> para amanhã. Usa as setas para ver outros dias.'],
     ['✅', 'TPC e testes', 'Em <b>Estudo</b> vês o TPC. Quando o acabares, <b>marca a caixinha</b>. Os pais depois confirmam. Também vês os testes e quantos dias faltam.'],
     ['🛒', 'Compras', 'Na lista de compras, quando comprares um produto, <b>risca-o</b> (toca na caixinha). Todos veem logo no telemóvel deles.'],
-    ['✋', 'Mudou alguma coisa?', 'Só os pais alteram horários. Se a aula mudou ou falta algo, toca em <b>✋ Pedir alteração</b> e eles recebem o teu pedido. Também podes propor um TPC ou um teste.']
+    ['✋', 'Mudou alguma coisa?', 'Só os pais alteram horários. Se a aula mudou ou falta algo, toca em <b>✋ Pedir alteração</b> e eles recebem o teu pedido. Os TPC, testes e trabalhos podes registá-los tu, assim que os souberes.']
   ],
   convidado: [
     ['👋', 'Bem-vindo à Em Família!', 'Entraste como <b>convidado</b>: podes ver as listas de compras e as datas importantes da família (aniversários, consultas…), mas não alterar nada.'],
@@ -932,8 +933,8 @@ const AJUDA = [
     <li><b>Principal:</b> "＋ Novo horário" cria um horário, "＋ Bloco" acrescenta aulas, "✏️ Editar" altera. No bloco, "Só num dia…" regista uma falta de aula ou mudança de sala só nesse dia, sem mexer no horário normal.</li>
     <li>Podes pôr dados da atividade: local, equipamento, quem leva/busca, contacto.</li>
     <li>🖨 <b>Imprimir</b> sai em A4 (um horário ou todos os da criança).</li></ul>`],
-  ['📚', 'Estudo: TPC e testes', '', `<ul><li><b>TPC:</b> começa "pendente". O filho marca como <b>feito</b> e um adulto <b>confirma</b>. Um filho pode propor um TPC, que fica "por confirmar" até um adulto aprovar.</li>
-    <li><b>Testes:</b> mostram quantos dias faltam. Depois do teste, um adulto pode registar o resultado.</li>
+  ['📚', 'Estudo: TPC e testes', '', `<ul><li><b>TPC:</b> começa "pendente". O filho marca como <b>feito</b> e um adulto <b>confirma</b>. O filho regista os TPC na hora (no fim da aula, para não esquecer) e pode corrigi-los até um adulto confirmar.</li>
+    <li><b>Testes e trabalhos:</b> o filho também os regista e edita, e mostram quantos dias faltam. Nos trabalhos indica-se se é <b>individual ou em grupo</b> (e com que colegas). O resultado só é registado por um adulto.</li>
     <li>O ecrã Hoje avisa o que está urgente.</li></ul>`],
   ['🛒', 'Compras', '', `<ol><li>Escreve o produto (e a quantidade) e toca em ＋ Adicionar.</li>
     <li>Na loja, toca na caixinha de cada produto para o <b>riscar</b>: fica riscado no mesmo sítio, e todos veem logo no telemóvel.</li>
@@ -1092,13 +1093,13 @@ function formTpc(t){
     {name:'descricao', label:'Detalhes', type:'textarea', max:1000, value:t?.descricao},
     {name:'prazo', label:'Para quando', type:'date', value:t?.prazo, par:true},
     {name:'prioridade', label:'Prioridade', type:'select', value:t?.prioridade || 2, options:[{v:1,l:'Urgente'},{v:2,l:'Normal'},{v:3,l:'Sem pressa'}]});
-  const form = abrirForm({titulo: t ? 'Editar TPC' : filho ? 'Propor um TPC' : 'Novo TPC', fields:campos,
-    aviso: filho ? 'O principal vai confirmar antes de aparecer na lista.' : '',
+  const form = abrirForm({titulo: t ? 'Editar TPC' : 'Novo TPC', fields:campos,
+    aviso: filho ? 'Fica logo na tua lista e os pais também o veem.' : '',
     aoGuardar: async v => {
       v.prioridade = Number(v.prioridade);
-      if (filho) await gravar('tpc', null, {...v, crianca_id:S.me.crianca_id, estado:'por_confirmar'});
-      else if (t) await gravar('tpc', t.id, v); else await gravar('tpc', null, {...v, estado:'pendente'});
-      if (filho) toast('Proposta enviada. Aguarda a confirmação.', 'ok');
+      if (t) await gravar('tpc', t.id, v);
+      else await gravar('tpc', null, {...v, ...(filho ? {crianca_id:S.me.crianca_id} : {}), estado:'pendente'});
+      if (filho) toast(t ? 'TPC atualizado.' : 'TPC registado.', 'ok');
     }});
   ligarDisciplinas(form, t?.disciplina_id);
 }
@@ -1109,18 +1110,22 @@ function formTeste(t){
   if (!filho) campos.push({name:'crianca_id', label:'Para quem', type:'select', options:criancaOpts(), value:cid});
   campos.push({name:'disciplina_id', label:'Disciplina', type:'select', options:discOpts(cid), value:t?.disciplina_id || ''},
     {name:'tipo', label:'Tipo', type:'select', options:optsIdx(Object.entries(TIPOS_TESTE)), value:t?.tipo || 'teste'},
-    {name:'titulo', label:'Título', required:true, max:120, value:t?.titulo, ph:'Ex.: Teste de Matemática'},
+    {name:'titulo', label:'Título', required:true, max:120, value:t?.titulo, ph:'Ex.: Teste de Matemática ou Trabalho sobre os vulcões'},
     {name:'data', label:'Data', type:'date', required:true, value:t?.data, par:true}, {name:'hora', label:'Hora', type:'time', value:t ? hh(t.hora) : ''},
-    {name:'materia', label:'Matéria / o que estudar', type:'textarea', max:1000, value:t?.materia});
+    {name:'modalidade', label:'Individual ou em grupo? (trabalhos)', type:'select', value:t?.modalidade || '', options:[{v:'',l:'—'},{v:'individual',l:'👤 Individual'},{v:'grupo',l:'👥 Em grupo'}]},
+    {name:'colegas', label:'Colegas do grupo (se for em grupo)', max:300, value:t?.colegas, ph:'Ex.: Ana, Rui e Marta'},
+    {name:'materia', label:'Matéria / o que estudar ou fazer', type:'textarea', max:1000, value:t?.materia});
   if (!filho && t) campos.push({name:'resultado', label:'Resultado', type:'number', step:'0.01', min:0, value:t.resultado, par:true},
     {name:'escala', label:'Escala', type:'select', value:t.escala || '', options:[{v:'',l:'—'},{v:'1-5',l:'1 a 5'},{v:'0-20',l:'0 a 20'},{v:'%',l:'Percentagem'}]});
-  const form = abrirForm({titulo: t ? 'Editar teste' : filho ? 'Propor um teste' : 'Novo teste', fields:campos,
-    aviso: filho ? 'O principal vai confirmar antes de aparecer na lista.' : '',
+  const form = abrirForm({titulo: t ? 'Editar teste ou trabalho' : 'Novo teste ou trabalho', fields:campos,
+    aviso: filho ? 'Fica logo na tua lista e os pais também o veem.' : '',
     aoGuardar: async v => {
       if (v.resultado !== undefined && v.resultado !== null && !v.escala) { toast('Escolhe a escala do resultado.', 'err'); return false; }
-      if (filho) await gravar('testes', null, {...v, crianca_id:S.me.crianca_id, estado:'por_confirmar'});
-      else if (t) await gravar('testes', t.id, v); else await gravar('testes', null, {...v, estado:'confirmado'});
-      if (filho) toast('Proposta enviada. Aguarda a confirmação.', 'ok');
+      if (v.modalidade !== 'grupo') v.colegas = null;
+      if (!v.modalidade) v.modalidade = null;
+      if (t) await gravar('testes', t.id, v);
+      else await gravar('testes', null, {...v, ...(filho ? {crianca_id:S.me.crianca_id} : {}), estado:'confirmado'});
+      if (filho) toast(t ? 'Atualizado.' : 'Registado.', 'ok');
     }});
   ligarDisciplinas(form, t?.disciplina_id);
 }
