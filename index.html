@@ -249,7 +249,7 @@ const podeApagar = t => ehPrincipal() || (papel()==='adulto' && APAGAR_ADULTO.in
 const ativos = t => (S.d[t]||[]).filter(x => !x.apagado_em);
 const criancas = () => ativos('criancas');
 const crianca = id => (S.d.criancas||[]).find(c => c.id === id);
-const VERSAO = '1.0', VERSAO_DATA = '2026-12-01';
+const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '01/12 22:43';
 const ICONES = [
   ['Pessoas', ['👶','🧒','👦','👧','🧑','👱','👱‍♀️','👨','👩','🧔','👨‍🦰','👩‍🦰','👨‍🦱','👩‍🦱','👨‍🦳','👩‍🦳','👨‍🦲','👩‍🦲','🧓','👴','👵','🙂','😀','😎','🤓','🥳','😇','🤠']],
   ['Famílias', ['👨‍👩‍👧','👨‍👩‍👦','👨‍👩‍👧‍👦','👩‍👧','👨‍👦','👪','🧑‍🤝‍🧑']],
@@ -566,12 +566,12 @@ function proximaData(ev){            // eventos anuais: próxima ocorrência
 
 
 /* ---------- versão e atualizações ---------- */
-const fmtVersao = () => `v${VERSAO}`;
+const fmtVersao = () => `v${VERSAO} · ${BUILD}`;
 const dataVersao = () => 'Versão de ' + VERSAO_DATA.split('-').reverse().join('/');
 async function versaoNoServidor(){
   const r = await fetch('./index.html?v=' + Date.now(), {cache:'no-store'});
   if (!r.ok) throw new Error('sem resposta');
-  const m = (await r.text()).match(/const VERSAO = '([^']+)'/);
+  const m = (await r.text()).match(/BUILD = '([^']+)'/);
   return m ? m[1] : null;
 }
 async function aplicarAtualizacao(){
@@ -582,12 +582,12 @@ async function aplicarAtualizacao(){
 async function verificarVersao(silencioso){
   try {
     const v = await versaoNoServidor();
-    if (v && v !== VERSAO) {
+    if (v && v !== BUILD) {
       toast(`Há uma versão nova (${v}).`, 'ok', {rotulo:'Atualizar', fn: aplicarAtualizacao});
       if (!silencioso) { fecharModal(); }
       return true;
     }
-    if (!silencioso) toast(`Já tens a versão mais recente (${VERSAO}).`, 'ok');
+    if (!silencioso) toast(`Já tens a versão mais recente (${fmtVersao()}).`, 'ok');
   } catch { if (!silencioso) toast('Não foi possível verificar agora (sem ligação?).', 'err'); }
   return false;
 }
