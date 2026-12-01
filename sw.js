@@ -1,6 +1,6 @@
 /* Service worker: abre a app mesmo sem rede (os dados precisam de internet). */
 const V = 'familia-1.0';
-const BASE = ['./', './index.html', './manifest.webmanifest', './icon-192.png'];
+const BASE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './supabase.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
 });
