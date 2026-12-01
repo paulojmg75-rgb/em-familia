@@ -641,7 +641,7 @@ function vHoje(){
   const d = addDias(new Date(), S.ui.off), ds = isoDate(d), am = isoDate(addDias(d,1));
   const cs = ehFilho() ? criancas().filter(c => c.id === S.me.crianca_id) : criancas();
   const titulo = S.ui.off === 0 ? 'Hoje' : S.ui.off === 1 ? 'Amanhã' : S.ui.off === -1 ? 'Ontem' : fmtData(ds);
-  let h = cab(titulo, fmtDataLonga(ds), `<button class="btn" data-act="abrir-ajuda" aria-label="Ajuda">❓</button><button class="btn" data-act="dia-" aria-label="Dia anterior">‹</button><button class="btn" data-act="dia0">Hoje</button><button class="btn" data-act="dia+" aria-label="Dia seguinte">›</button>`);
+  let h = cab(titulo, fmtDataLonga(ds), `<button class="btn" data-act="abrir-ajuda" aria-label="Ajuda">❓</button><button class="btn" data-act="dia-" aria-label="Dia anterior">‹</button>${S.ui.off === 0 ? `<button class="btn pri" data-act="dia0" aria-current="date" disabled style="opacity:1">📍 Hoje</button>` : `<button class="btn pri" data-act="dia0">↩ Voltar a hoje</button>`}<button class="btn" data-act="dia+" aria-label="Dia seguinte">›</button>`);
   const p = pendencias();
   if (ehPrincipal() && (S.d.membros||[]).some(m => m.estado === 'pendente')) h += `<div class="aviso">👋 Há ${(S.d.membros).filter(m => m.estado==='pendente').length} pedido(s) de entrada à espera da tua aprovação. <button class="btn peq" data-act="ir" data-aba="familia">Ver</button></div>`;
   if (p.estudo) h += `<div class="aviso">📝 ${p.estudo} proposta(s) dos filhos para confirmar (TPC/testes). <button class="btn peq" data-act="ir" data-aba="estudo">Ver</button></div>`;
