@@ -1190,9 +1190,11 @@ function mostrarCodigo(cod, pap, horas){
   const texto = `Entra na nossa app da família:\n${urlApp()}\n\nO teu código: ${cod}\n(escolhe "Tenho um código" e escreve o teu nome)`;
   abrirModal(`<h2>Código gerado</h2><div class="cod">${esc(cod)}</div>
     <p class="mut peq centro">${esc(PAPEIS[pap])} · válido ${horas >= 48 ? Math.round(horas/24) + ' dias' : horas + ' horas'}. Depois de a pessoa entrar, aprova o pedido em <b>Família → Quem está na família</b>.</p>
-    <div class="acoes" style="justify-content:center"><button class="btn" data-act="copiar" data-v="${esc(texto)}">📋 Copiar mensagem</button>
+    <div class="acoes" style="justify-content:center;flex-wrap:wrap"><button class="btn" data-act="copiar" data-v="${esc(cod)}">📋 Copiar código</button>
+    <button class="btn" data-act="copiar" data-v="${esc(texto)}">📋 Copiar mensagem</button>
+    <button class="btn" data-act="partilhar" data-v="${esc(texto)}">📤 Partilhar…</button>
     <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(texto)}">WhatsApp</a>
-    ${navigator.share ? `<button class="btn" data-act="partilhar" data-v="${esc(texto)}">Partilhar…</button>` : ''}<button class="btn pri" data-act="fechar">Fechar</button></div>`);
+    <button class="btn pri" data-act="fechar">Fechar</button></div>`);
 }
 function modalDisciplinas(cid){
   const c = crianca(cid); if (!c) return;
@@ -1363,7 +1365,7 @@ const ACOES = {
   'codigo-partilhar': d => { const c = porId('codigos_convite', d.id); if (c) mostrarCodigo(codigoBonito(c.codigo), c.papel, Math.max(1, Math.round((new Date(c.expira_em) - new Date()) / 3600000))); },
   'codigo-desativar': async d => { await gravar('codigos_convite', d.id, {ativo:false}); toast('Código desativado.', 'ok'); },
   'copiar': async d => { try { await navigator.clipboard.writeText(d.v); toast('Copiado.', 'ok'); } catch { toast('Não foi possível copiar.', 'err'); } },
-  'partilhar': d => navigator.share({text:d.v}).catch(() => {}),
+  'partilhar': async d => { if (navigator.share) { try { await navigator.share({text:d.v}); } catch {} } else { try { await navigator.clipboard.writeText(d.v); toast('Mensagem copiada. Cola-a onde quiseres enviar.', 'ok'); } catch { toast('Não foi possível partilhar.', 'err'); } } },
   'crianca-nova': () => formCrianca(null), 'crianca-editar': d => formCrianca(porId('criancas', d.id)),
   'disciplinas': d => modalDisciplinas(d.id),
   'tarefa-nova': () => formTarefa(),
