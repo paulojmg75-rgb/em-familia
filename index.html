@@ -261,6 +261,8 @@ details.ajuda{border-top:1px solid var(--bd);padding:2px 0}details.ajuda summary
 .msg-linha textarea{flex:1;min-height:44px;max-height:120px;resize:none;border-radius:14px;padding:10px 12px;border:1px solid var(--bd);background:var(--card)}
 @media (min-width:900px){.msg-form{bottom:0}}
 
+.banner-app{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card,#fff);border:1px solid var(--bd,#d8e6e2);border-left:4px solid var(--pri,#0f766e);border-radius:14px;padding:12px 14px;margin:0 0 12px}.banner-app .fila{display:flex;gap:8px;flex-wrap:wrap}.banner-app a.btn{text-decoration:none;display:inline-flex;align-items:center}
+
 </style>
 </head>
 <body>
@@ -319,7 +321,7 @@ const podeApagar = t => ehPrincipal() || (papel()==='adulto' && APAGAR_ADULTO.in
 const ativos = t => (S.d[t]||[]).filter(x => !x.apagado_em);
 const criancas = () => ativos('criancas');
 const crianca = id => (S.d.criancas||[]).find(c => c.id === id);
-const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '02/12 20:37';
+const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '02/12 21:04';
 const ICONES = [
   ['Pessoas', ['👶','🧒','👦','👧','🧑','👱','👱‍♀️','👨','👩','🧔','👨‍🦰','👩‍🦰','👨‍🦱','👩‍🦱','👨‍🦳','👩‍🦳','👨‍🦲','👩‍🦲','🧓','👴','👵','🙂','😀','😎','🤓','🥳','😇','🤠']],
   ['Famílias', ['👨‍👩‍👧','👨‍👩‍👦','👨‍👩‍👧‍👦','👩‍👧','👨‍👦','👪','🧑‍🤝‍🧑']],
@@ -425,6 +427,23 @@ async function avisosEstado(){
   if (Notification.permission === 'denied') return 'bloqueado';
   try { const r = await navigator.serviceWorker.ready; return (await r.pushManager.getSubscription()) ? 'ativo' : 'desligado'; } catch { return 'desligado'; }
 }
+const APK_ATUAL = 2, APK_URL = '/em-familia.apk';
+function apkInfo(){
+  let twa = false, ver = 1;
+  try {
+    const q = new URLSearchParams(location.search).get('apk');
+    const sa = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (q) localStorage.setItem('fam_apk', q);
+    if (sa && (q || (document.referrer || '').includes('com.gerirmais.familia.twa'))) localStorage.setItem('fam_twa', '1');
+    twa = sa && localStorage.getItem('fam_twa') === '1';
+    ver = parseInt(localStorage.getItem('fam_apk') || '1', 10) || 1;
+  } catch {}
+  return {twa, ver};
+}
+const apkAntiga = () => { const a = apkInfo(); return a.twa && a.ver < APK_ATUAL; };
+const adiado = k => { try { return Date.now() < +(localStorage.getItem(k) || 0); } catch { return false; } };
+const adiar = (k, dias) => { try { localStorage.setItem(k, String(Date.now() + dias * 864e5)); } catch {} };
+apkInfo();
 async function ativarAvisos(){
   if (!AVISOS_OK()) throw new Error('Este telemóvel ou navegador não suporta avisos.');
   const chave = (getCfg() || {}).vapid; if (!chave) throw new Error('Avisos ainda não configurados.');
@@ -525,7 +544,7 @@ function limpaEstado(){
 }
 
 async function depoisLogin(){
-  avisosEstado().then(s => { S.avisos = s; });
+  avisosEstado().then(s => { S.avisos = s; if (s === 'desligado' && 'Notification' in window && Notification.permission === 'granted') ativarAvisos().then(() => render(true)).catch(() => {}); else if (s === 'desligado' || s === 'bloqueado') render(true); });
   try {
     S.anon = !!(S.user && (S.user.is_anonymous || (S.user.app_metadata?.provider === 'anonymous')));
     const ms = await run(S.sb.from('membros').select('*, familias(nome)').eq('user_id', S.user.id));
@@ -771,7 +790,7 @@ function render(manterScroll){
   const vista = {hoje:vHoje, horarios:vHorarios, estudo:vEstudo, compras:vCompras, familia:vFamilia, mensagens:vMensagens}[S.ui.tab]();
   app().innerHTML = `<div id="shell"><nav id="nav" aria-label="Principal"><div class="marca"><img src="icon-192.png" alt="">${esc(S.famNome)}</div>
     ${abas.map(([k,ic,l]) => `<button data-act="aba" data-aba="${k}" ${S.ui.tab===k?'aria-current="page"':''}><span class="ic" aria-hidden="true">${ic}</span><span>${l}</span>${(k==='estudo'&&p.estudo)||(k==='familia'&&p.familia)?`<span class="pt">${k==='estudo'?p.estudo:p.familia}</span>`:''}</button>`).join('')}<div class="versao" title="${esc(dataVersao())}">${esc(fmtVersao())}</div></nav>
-    <main id="main">${vista}</main></div><div id="toasts" aria-live="polite"></div>`;
+    <main id="main">${S.ui.tab === 'mensagens' ? '' : htmlBannerApp()}${vista}</main></div><div id="toasts" aria-live="polite"></div>`;
   restauraFoco(foco);
   if (S.ui.tab === 'mensagens') { msgMarcarLidas(); if (!manterScroll || S.ui.msgFim) { window.scrollTo(0, document.body.scrollHeight); S.ui.msgFim = false; } return; }
   if (manterScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
@@ -992,9 +1011,19 @@ function htmlAparencia(){
     <div class="pal" role="group" aria-label="Paleta de cores">${Object.entries(PALETAS).map(([k,[n,bg,pr]]) => `<button type="button" data-act="tema-paleta" data-p="${k}" aria-pressed="${k===pal}"><i><b style="background:${bg}"></b><b style="background:${pr}"></b></i>${n}</button>`).join('')}</div>
     <div class="seg" role="group" aria-label="Modo"><button type="button" class="chip" data-act="tema-modo" data-m="claro" aria-pressed="${modo==='claro'}">☀️ Claro</button><button type="button" class="chip" data-act="tema-modo" data-m="escuro" aria-pressed="${modo==='escuro'}">🌙 Escuro</button><button type="button" class="chip" data-act="tema-modo" data-m="auto" aria-pressed="${modo==='auto'}">📱 Automático</button></div>`;
 }
+function htmlBannerApp(){
+  if (apkAntiga()) {
+    if (adiado('fam_apk_ocultar')) return '';
+    return `<div class="banner-app" role="status"><div><b>📲 Há uma versão nova da app</b><div class="mut peq">Traz os avisos automáticos. Toca em Atualizar e depois em Instalar.</div></div><div class="fila"><a class="btn pri" href="${APK_URL}" download>Atualizar</a><button class="btn" data-act="apk-depois">Mais tarde</button></div></div>`;
+  }
+  if (S.avisos === 'desligado' && 'Notification' in window && Notification.permission === 'default' && !adiado('fam_av_ocultar'))
+    return `<div class="banner-app" role="status"><div><b>🔔 Queres receber avisos?</b><div class="mut peq">TPC, testes, afazeres e mensagens da família, mesmo com a app fechada.</div></div><div class="fila"><button class="btn pri" data-act="avisos-ativar">Ligar avisos</button><button class="btn" data-act="avisos-depois">Agora não</button></div></div>`;
+  return '';
+}
 function htmlAvisos(){
   const e = S.avisos || 'desligado';
   if (e === 'indisponivel') return '<p class="mut">Este telemóvel ou navegador não suporta avisos. No Android, abre a app instalada (ou o Chrome).</p>';
+  if (e === 'bloqueado' && apkAntiga()) return `<p class="mut">Esta versão da app é antiga e não consegue receber avisos.</p><a class="btn pri" href="${APK_URL}" download>📲 Atualizar a app</a>`;
   if (e === 'bloqueado') return '<p class="mut">Os avisos estão bloqueados. Ativa-os nas definições do telemóvel (Aplicações → Em Família → Notificações) e volta aqui.</p>';
   if (e === 'ativo') return '<p>✅ <b>Avisos ligados</b> neste telemóvel. Recebes os lembretes de TPC, testes, afazeres e datas.</p><button class="btn" data-act="avisos-desativar">Desligar avisos</button> <button class="btn" data-act="avisos-testar">Enviar um aviso de teste</button>';
   return '<p class="mut">Liga os avisos para receberes os lembretes de TPC, testes, afazeres e datas, mesmo com a app fechada.</p><button class="btn pri" data-act="avisos-ativar">🔔 Ligar avisos</button>';
@@ -1690,6 +1719,8 @@ const ACOES = {
   'trocar-familia': async d => { const m = S.memberships.find(x => x.familia_id === d.id); if (m) { S.carregado = false; await entrarFamilia(m); } },
   'instalar': async () => { const e = window.__instalar; if (!e) return; e.prompt(); await e.userChoice; window.__instalar = null; render(true); },
   'procurar-versao': async () => { await verificarVersao(false); },
+  'apk-depois': () => { adiar('fam_apk_ocultar', 2); render(true); },
+  'avisos-depois': () => { adiar('fam_av_ocultar', 7); render(true); },
   'ver-versao': async () => { await verificarVersao(false); },
   'atualizar': async () => { await carregarTudo(); render(true); toast('Atualizado.', 'ok'); }
 };
