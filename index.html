@@ -202,6 +202,31 @@ details.ajuda{border-top:1px solid var(--bd);padding:2px 0}details.ajuda summary
 
 .ver{font-size:.42em;font-weight:500;color:var(--mut,#667);opacity:.8;margin-left:6px;white-space:nowrap;vertical-align:middle;cursor:pointer}
 
+/* ---------- Ecrã Hoje: cartão por criança, secções com cor e ícone ---------- */
+.card.hj{padding:0;overflow:hidden;border:0;box-shadow:var(--sh)}
+.hj-cab{display:flex;align-items:center;gap:12px;padding:14px;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 70%,#000));color:#fff;flex-wrap:wrap}
+.hj-av{font-size:1.9rem;line-height:1;background:rgba(255,255,255,.22);border-radius:50%;width:52px;height:52px;display:grid;place-items:center;flex:none}
+.hj-av *{font-size:inherit}
+.hj-nome{display:flex;flex-direction:column;min-width:0;flex:1}
+.hj-nome b{font-size:1.3rem;line-height:1.15}.hj-nome span{opacity:.88;font-size:.85rem}
+.hj-res{display:flex;gap:6px;flex-wrap:wrap}
+.hj-res span{background:rgba(255,255,255,.22);border-radius:99px;padding:3px 10px;font-weight:700;font-size:.85rem;white-space:nowrap}
+.hj-corpo{padding:12px;display:flex;flex-direction:column;gap:10px}
+.hj-sec{--k:#0f766e;border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--k) 9%,var(--card));border:1px solid color-mix(in srgb,var(--k) 28%,transparent)}
+.hj-sec[data-k=aulas]{--k:#2563eb}.hj-sec[data-k=mochila]{--k:#d97706}.hj-sec[data-k=tpc]{--k:#7c3aed}.hj-sec[data-k=testes]{--k:#dc2626}
+.hj-t{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--k);font-size:1rem;margin-bottom:2px}
+.hj-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--k,var(--pri));background:color-mix(in srgb,var(--k) 18%,transparent);font-size:1.05rem;flex:none}
+.hj-n{margin-left:auto;background:var(--k);color:#fff;border-radius:99px;min-width:24px;text-align:center;padding:1px 8px;font-size:.8rem}
+.hj-ok{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:var(--ok-soft);color:var(--ok);font-size:.9rem;font-weight:600}
+.hj-ok .hj-ic{width:26px;height:26px;font-size:.95rem;background:transparent}
+.hj-ok .hj-v{margin-left:auto;font-weight:800}
+.hj-sec .hoje-linha{border-top:1px dashed color-mix(in srgb,var(--k) 30%,transparent);align-items:center}
+.hj-sec .hoje-linha:first-of-type{border-top:0}
+.hj-sec .hoje-linha .h{width:auto;min-width:62px;display:flex;flex-direction:column;align-items:center;background:var(--k);color:#fff;border-radius:10px;padding:4px 6px;line-height:1.15}
+.hj-sec .hoje-linha .h b{font-size:1rem}.hj-sec .hoje-linha .h span{font-size:.75rem;opacity:.9}
+.hj-sec .lista>li{border-top:1px dashed color-mix(in srgb,var(--k) 30%,transparent)}
+.hj-sec .lista>li:first-child{border-top:0}
+
 </style>
 </head>
 <body>
@@ -260,7 +285,7 @@ const podeApagar = t => ehPrincipal() || (papel()==='adulto' && APAGAR_ADULTO.in
 const ativos = t => (S.d[t]||[]).filter(x => !x.apagado_em);
 const criancas = () => ativos('criancas');
 const crianca = id => (S.d.criancas||[]).find(c => c.id === id);
-const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '02/12 16:53';
+const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '02/12 16:56';
 const ICONES = [
   ['Pessoas', ['👶','🧒','👦','👧','🧑','👱','👱‍♀️','👨','👩','🧔','👨‍🦰','👩‍🦰','👨‍🦱','👩‍🦱','👨‍🦳','👩‍🦳','👨‍🦲','👩‍🦲','🧓','👴','👵','🙂','😀','😎','🤓','🥳','😇','🤠']],
   ['Famílias', ['👨‍👩‍👧','👨‍👩‍👦','👨‍👩‍👧‍👦','👩‍👧','👨‍👦','👪','🧑‍🤝‍🧑']],
@@ -719,24 +744,28 @@ function linhaBloco({b, h, alt}, ds){
   const canc = alt?.tipo === 'suprimida';
   const at = ativos('atividades').find(a => a.horario_id === h.id);
   const extra = [b.sala ? 'Sala ' + b.sala : '', b.local || (h.tipo === 'atividade' ? at?.local : '') || ''].filter(Boolean).join(' · ');
-  return `<div class="hoje-linha ${canc?'feito':''}"><div class="h">${hh(b.hora_inicio)}–${hh(b.hora_fim)}</div>
+  return `<div class="hoje-linha ${canc?'feito':''}"><div class="h"><b>${hh(b.hora_inicio)}</b><span>${hh(b.hora_fim)}</span></div>
     <div class="corpo" style="flex:1"><div class="tit">${pt(b.cor || h.cor)} <b>${esc(b.titulo)}</b> ${h.tipo !== 'escolar' ? `<span class="tag">${esc(h.nome)}</span>` : ''}</div>
     ${extra ? `<div class="mut peq">${esc(extra)}</div>` : ''}
     ${alt ? `<span class="alt">${alt.tipo==='suprimida'?'Sem aula':alt.tipo==='substituida'?'Substituição':alt.tipo==='sala'?'Sala: '+esc(alt.nova_sala||'?'):'Nota'}${alt.nota?' — '+esc(alt.nota):''}</span>` : ''}
     ${h.tipo === 'atividade' && at && (at.quem_leva || at.quem_busca) ? `<div class="mut peq">${at.quem_leva?'Leva: '+esc(at.quem_leva):''}${at.quem_leva&&at.quem_busca?' · ':''}${at.quem_busca?'Busca: '+esc(at.quem_busca):''}</div>` : ''}</div></div>`;
 }
+function secHoje(k, ic, tit, n, corpo, vazio){
+  if (!n) return `<div class="hj-ok" data-k="${k}"><span class="hj-ic">${ic}</span><span>${vazio}</span><span class="hj-v">✓</span></div>`;
+  return `<section class="hj-sec" data-k="${k}"><div class="hj-t"><span class="hj-ic">${ic}</span><span>${tit}</span><span class="hj-n">${n}</span></div>${corpo}</section>`;
+}
 function cartaoHoje(c, ds, am){
   const bl = blocosDoDia(c.id, ds), mat = materialDoDia(c.id, am);
   const tp = ativos('tpc').filter(t => t.crianca_id === c.id && t.estado === 'pendente').sort(porPrazo).slice(0, 5);
   const ts = ativos('testes').filter(t => t.crianca_id === c.id && t.data >= hoje() && diasAte(t.data) <= 21).sort((a,b) => a.data < b.data ? -1 : 1).slice(0, 4);
-  return `<div class="card faixa" style="--c:${esc(c.cor)}"><h2>${avatar(c)} ${esc(c.nome)} <span class="mut peq" style="font-weight:400">${esc([c.ano, c.turma].filter(Boolean).join(' · '))}</span></h2>
-    <div class="sec-t">Aulas e atividades</div>${bl.length ? bl.map(x => linhaBloco(x, ds)).join('') : '<div class="vazio">Nada marcado para este dia. 🎉</div>'}
-    <div class="sec-t">Para a mochila ${S.ui.off === 0 ? 'de amanhã' : '(dia seguinte)'}</div>
-    ${mat.length ? `<ul class="lista">${mat.map(m => `<li><div class="corpo"><b>${esc(m.texto)}</b> <span class="mut peq">· ${esc(m.de)}</span></div></li>`).join('')}</ul>` : '<div class="vazio">Sem material especial.</div>'}
-    <div class="sec-t">TPC por fazer</div>
-    ${tp.length ? `<ul class="lista">${tp.map(t => linhaTpc(t, false)).join('')}</ul>` : '<div class="vazio">Sem TPC pendente. 👏</div>'}
-    <div class="sec-t">Próximos testes</div>
-    ${ts.length ? `<ul class="lista">${ts.map(t => linhaTeste(t, false)).join('')}</ul>` : '<div class="vazio">Sem testes nas próximas 3 semanas.</div>'}</div>`;
+  const resumo = [bl.length ? `🏫 ${bl.length}` : '', tp.length ? `📝 ${tp.length}` : '', ts.length ? `🎯 ${ts.length}` : ''].filter(Boolean);
+  return `<div class="card hj" style="--c:${esc(c.cor)}"><div class="hj-cab"><span class="hj-av">${avatar(c)}</span><div class="hj-nome"><b>${esc(c.nome)}</b><span>${esc([c.ano, c.turma].filter(Boolean).join(' · '))}</span></div>
+      <div class="hj-res">${resumo.length ? resumo.map(r => `<span>${r}</span>`).join('') : '<span>😎 Dia livre</span>'}</div></div>
+    <div class="hj-corpo">
+    ${secHoje('aulas', '🏫', 'Aulas e atividades', bl.length, bl.map(x => linhaBloco(x, ds)).join(''), 'Sem aulas nem atividades')}
+    ${secHoje('mochila', '🎒', 'Mochila de ' + (S.ui.off === 0 ? 'amanhã' : 'dia seguinte'), mat.length, `<ul class="lista">${mat.map(m => `<li><div class="corpo"><b>${esc(m.texto)}</b> <span class="mut peq">· ${esc(m.de)}</span></div></li>`).join('')}</ul>`, 'Sem material especial')}
+    ${secHoje('tpc', '📝', 'TPC por fazer', tp.length, `<ul class="lista">${tp.map(t => linhaTpc(t, false)).join('')}</ul>`, 'Sem TPC pendente')}
+    ${secHoje('testes', '🎯', 'Próximos testes', ts.length, `<ul class="lista">${ts.map(t => linhaTeste(t, false)).join('')}</ul>`, 'Sem testes nas próximas 3 semanas')}</div></div>`;
 }
 function cartaoFamiliaHoje(){
   const ev = ativos('eventos').filter(e => !(ehFilho() && e.crianca_id && e.crianca_id !== S.me.crianca_id))
