@@ -18,9 +18,16 @@
   --bd:#d9e5e1;--ok:#15803d;--ok-soft:#dcfce7;--warn:#b45309;--warn-soft:#fef3c7;--err:#b91c1c;--err-soft:#fee2e2;
   --r:14px;--nav-h:62px;--sh:0 1px 2px rgba(10,50,45,.07),0 4px 14px rgba(10,50,45,.07);
 }
-@media (prefers-color-scheme:dark){:root{
-  --bg:#0b1613;--card:#13221f;--tx:#e8f3f0;--mut:#9ab5ae;--pri:#4fd1bd;--pri-tx:#06201c;--pri-soft:#163430;
-  --bd:#244039;--ok:#4ade80;--ok-soft:#14301f;--warn:#fbbf24;--warn-soft:#3a2d0c;--err:#f87171;--err-soft:#3b1717;--sh:none}}
+/* paletas (claro) — a verde é a base */
+:root[data-paleta=azul]{--bg:#eef3f9;--tx:#101b2e;--mut:#566a86;--pri:#2f5fb3;--pri-soft:#dde7f6;--bd:#d6e0ee}
+:root[data-paleta=rosa]{--bg:#faf1f4;--tx:#2a121c;--mut:#7f5a6b;--pri:#b0376f;--pri-soft:#f6dde8;--bd:#ecd8e1}
+:root[data-paleta=areia]{--bg:#f7f3ec;--tx:#26200f;--mut:#756a52;--pri:#a8641c;--pri-soft:#f3e3cc;--bd:#e8dfcf}
+/* escuro (aplicado por JS: data-esc=1, automático ou escolhido) */
+:root[data-esc="1"]{--card:#13221f;--ok:#4ade80;--ok-soft:#14301f;--warn:#fbbf24;--warn-soft:#3a2d0c;--err:#f87171;--err-soft:#3b1717;--sh:none;color-scheme:dark;
+  --bg:#0b1613;--tx:#e8f3f0;--mut:#9ab5ae;--pri:#4fd1bd;--pri-tx:#06201c;--pri-soft:#163430;--bd:#244039}
+:root[data-esc="1"][data-paleta=azul]{--bg:#0a1220;--card:#121d33;--tx:#e6eefc;--mut:#93a8c9;--pri:#7aa7ff;--pri-tx:#08142b;--pri-soft:#17284a;--bd:#223556}
+:root[data-esc="1"][data-paleta=rosa]{--bg:#1a0e14;--card:#26141d;--tx:#fbe9f1;--mut:#c79bb0;--pri:#f08cbc;--pri-tx:#2a0a19;--pri-soft:#43182e;--bd:#4a2437}
+:root[data-esc="1"][data-paleta=areia]{--bg:#181108;--card:#241a0d;--tx:#fbefdc;--mut:#c9ab84;--pri:#e8a35c;--pri-tx:#2a1202;--pri-soft:#43280f;--bd:#4a361c}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100dvh}
@@ -202,6 +209,39 @@ details.ajuda{border-top:1px solid var(--bd);padding:2px 0}details.ajuda summary
 
 .ver{font-size:.42em;font-weight:500;color:var(--mut,#667);opacity:.8;margin-left:6px;white-space:nowrap;vertical-align:middle;cursor:pointer}
 
+/* ---------- Ecrã Hoje: cartão por criança, secções suaves com ícone ---------- */
+.card.hj{padding:0;overflow:hidden}
+.hj-cab{display:flex;align-items:center;gap:12px;padding:12px 14px;background:color-mix(in srgb,var(--c) 13%,var(--card));border-bottom:3px solid var(--c);flex-wrap:wrap}
+.hj-av{font-size:1.6rem;line-height:1;border-radius:50%;width:46px;height:46px;display:grid;place-items:center;flex:none}
+.hj-av *{font-size:inherit}
+.hj-nome{display:flex;flex-direction:column;min-width:0;flex:1}
+.hj-nome b{font-size:1.25rem;line-height:1.15}.hj-nome span{color:var(--mut);font-size:.85rem}
+.hj-res{display:flex;gap:6px;flex-wrap:wrap}
+.hj-res span{background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:2px 10px;font-weight:600;font-size:.82rem;white-space:nowrap}
+.hj-corpo{padding:12px;display:flex;flex-direction:column;gap:8px}
+.hj-sec{--k:var(--pri);border-radius:12px;padding:10px 12px;background:var(--card);border:1px solid var(--bd);border-left:4px solid color-mix(in srgb,var(--k) 55%,var(--bd))}
+.hj-sec[data-k=aulas]{--k:#4a6fa5}.hj-sec[data-k=mochila]{--k:#b9822f}.hj-sec[data-k=tpc]{--k:#7d63b0}.hj-sec[data-k=testes]{--k:#b5574f}
+.hj-t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.98rem;margin-bottom:2px}
+.hj-ic{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:color-mix(in srgb,var(--k,var(--pri)) 14%,var(--card));font-size:1rem;flex:none}
+.hj-n{margin-left:auto;color:var(--mut);border:1px solid var(--bd);border-radius:99px;min-width:24px;text-align:center;padding:0 8px;font-size:.78rem;font-weight:600}
+.hj-ok{display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:10px;color:var(--mut);font-size:.88rem}
+.hj-ok .hj-ic{width:24px;height:24px;font-size:.9rem;background:transparent}
+.hj-ok .hj-v{margin-left:auto;color:var(--ok);font-weight:700}
+.hj-sec .hoje-linha{border-top:1px solid var(--bd);align-items:center}
+.hj-sec .hoje-linha:first-of-type{border-top:0}
+.hj-sec .hoje-linha .h{width:auto;min-width:60px;display:flex;flex-direction:column;align-items:center;background:color-mix(in srgb,var(--k) 12%,var(--card));color:var(--tx);border-radius:10px;padding:4px 6px;line-height:1.15}
+.hj-sec .hoje-linha .h b{font-size:.98rem}.hj-sec .hoje-linha .h span{font-size:.74rem;color:var(--mut)}
+.hj-sec .lista>li{border-top:1px solid var(--bd)}
+.hj-sec .lista>li:first-child{border-top:0}
+
+/* ---------- aparência ---------- */
+.tema-btn{min-width:42px;padding:6px 10px;font-size:1.15rem;line-height:1}
+.pal{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 12px}
+.pal button{border:2px solid var(--bd);background:var(--card);border-radius:14px;padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:74px;font-size:.82rem}
+.pal button[aria-pressed=true]{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri-soft)}
+.pal i{display:flex;width:44px;height:26px;border-radius:8px;overflow:hidden;border:1px solid var(--bd)}
+.pal i b{flex:1}
+
 </style>
 </head>
 <body>
@@ -260,7 +300,7 @@ const podeApagar = t => ehPrincipal() || (papel()==='adulto' && APAGAR_ADULTO.in
 const ativos = t => (S.d[t]||[]).filter(x => !x.apagado_em);
 const criancas = () => ativos('criancas');
 const crianca = id => (S.d.criancas||[]).find(c => c.id === id);
-const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '01/12 23:04';
+const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '02/12 17:09';
 const ICONES = [
   ['Pessoas', ['👶','🧒','👦','👧','🧑','👱','👱‍♀️','👨','👩','🧔','👨‍🦰','👩‍🦰','👨‍🦱','👩‍🦱','👨‍🦳','👩‍🦳','👨‍🦲','👩‍🦲','🧓','👴','👵','🙂','😀','😎','🤓','🥳','😇','🤠']],
   ['Famílias', ['👨‍👩‍👧','👨‍👩‍👦','👨‍👩‍👧‍👦','👩‍👧','👨‍👦','👪','🧑‍🤝‍🧑']],
@@ -294,6 +334,19 @@ async function atualiza(tabela, id, obj){            // update que falha se o RL
   if (!d || !d.length) throw new Error('Sem permissão para esta alteração.');
   return d[0];
 }
+
+/* ---------- aparência (paleta + modo claro/escuro) ---------- */
+const PALETAS = {verde:['Verde', '#f1f6f4', '#0f766e'], azul:['Azul', '#eef3f9', '#2f5fb3'], rosa:['Rosa', '#faf1f4', '#b0376f'], areia:['Areia', '#f7f3ec', '#a8641c']};
+function lerTema(){ try { return JSON.parse(localStorage.getItem('fam_tema')) || {}; } catch { return {}; } }
+function gravarTema(t){ try { localStorage.setItem('fam_tema', JSON.stringify(t)); } catch {} }
+const temaEscuro = () => { const m = lerTema().modo || 'auto'; return m === 'escuro' || (m === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); };
+function aplicarTema(){
+  const t = lerTema(), h = document.documentElement;
+  h.dataset.paleta = PALETAS[t.paleta] ? t.paleta : 'verde'; h.dataset.esc = temaEscuro() ? '1' : '0';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(h).getPropertyValue('--pri').trim() || '#0f766e';
+}
+aplicarTema();
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { aplicarTema(); if (typeof render === 'function') render(true); }); } catch {}
 
 /* ---------- aviso das atividades ---------- */
 const AVISO_ATIV = [{v:'',l:'Sem aviso'},{v:'0',l:'À hora de começar'},{v:'15',l:'15 minutos antes'},{v:'30',l:'30 minutos antes'},{v:'45',l:'45 minutos antes'},{v:'60',l:'1 hora antes'},{v:'90',l:'1 hora e meia antes'},{v:'120',l:'2 horas antes'},{v:'180',l:'3 horas antes'}];
@@ -665,7 +718,7 @@ function pendencias(){
   const o = {estudo:0, familia:0};
   if (ehPais()) {
     o.estudo = ativos('tpc').filter(t => t.estado === 'por_confirmar').length + ativos('testes').filter(t => t.estado === 'por_confirmar').length;
-    o.familia = (S.d.pedidos_alteracao||[]).filter(p => p.estado === 'pendente').length;
+    o.familia = (S.d.pedidos_alteracao||[]).filter(p => p.estado === 'pendente' && !p.apagado_em).length;
     if (ehPrincipal()) o.familia += (S.d.membros||[]).filter(m => m.estado === 'pendente').length;
   }
   return o;
@@ -684,7 +737,9 @@ function render(manterScroll){
   const foco = guardaFoco();
   const y = window.scrollY;
   const p = pendencias();
-  const abas = [['hoje','🏠','Hoje'],['horarios','📅','Horários'],['estudo','📚','Estudo'],['compras','🛒','Compras'],['familia','👨‍👩‍👧','Família']];
+  const semCompras = ehFilho() && S.me.ve_compras === false;
+  if (semCompras && S.ui.tab === 'compras') S.ui.tab = 'hoje';
+  const abas = [['hoje','🏠','Hoje'],['horarios','📅','Horários'],['estudo','📚','Estudo']].concat(semCompras ? [] : [['compras','🛒','Compras']], [['familia','👨‍👩‍👧','Família']]);
   const vista = {hoje:vHoje, horarios:vHorarios, estudo:vEstudo, compras:vCompras, familia:vFamilia}[S.ui.tab]();
   app().innerHTML = `<div id="shell"><nav id="nav" aria-label="Principal"><div class="marca"><img src="icon-192.png" alt="">${esc(S.famNome)}</div>
     ${abas.map(([k,ic,l]) => `<button data-act="aba" data-aba="${k}" ${S.ui.tab===k?'aria-current="page"':''}><span class="ic" aria-hidden="true">${ic}</span><span>${l}</span>${(k==='estudo'&&p.estudo)||(k==='familia'&&p.familia)?`<span class="pt">${k==='estudo'?p.estudo:p.familia}</span>`:''}</button>`).join('')}<div class="versao" title="${esc(dataVersao())}">${esc(fmtVersao())}</div></nav>
@@ -692,7 +747,7 @@ function render(manterScroll){
   restauraFoco(foco);
   if (manterScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
 }
-const cab = (t, sub='', dir='') => `<div class="cab"><div><h1>${esc(t)} <small class="ver" data-act="ver-versao" title="Toca para ver se há versão nova">${esc(fmtVersao())}</small></h1>${sub?`<div class="sub">${esc(sub)}</div>`:''}</div>${dir?`<div class="fila">${dir}</div>`:''}</div>`;
+const cab = (t, sub='', dir='') => `<div class="cab"><div><h1>${esc(t)} <small class="ver" data-act="ver-versao" title="Toca para ver se há versão nova">${esc(fmtVersao())}</small></h1>${sub?`<div class="sub">${esc(sub)}</div>`:''}</div><div class="fila">${dir || ''}<button class="btn tema-btn" data-act="tema-alt" aria-label="${temaEscuro() ? 'Mudar para modo claro' : 'Mudar para modo escuro'}" title="${temaEscuro() ? 'Modo claro' : 'Modo escuro'}">${temaEscuro() ? '☀️' : '🌙'}</button></div></div>`;
 const vazioCriancas = () => `<div class="card vazio">${ehPrincipal() ? 'Ainda não há filhos registados. Vai a <b>Família → Crianças</b> para os acrescentar.' : 'Ainda não há filhos registados. Pede ao principal para os acrescentar.'}
   ${ehPrincipal() ? '<div style="margin-top:8px"><button class="btn pri" data-act="crianca-nova">＋ Acrescentar criança</button></div>' : ''}</div>`;
 const pt = c => `<span class="pt-cor" style="background:${esc(c)}"></span>`;
@@ -717,24 +772,28 @@ function linhaBloco({b, h, alt}, ds){
   const canc = alt?.tipo === 'suprimida';
   const at = ativos('atividades').find(a => a.horario_id === h.id);
   const extra = [b.sala ? 'Sala ' + b.sala : '', b.local || (h.tipo === 'atividade' ? at?.local : '') || ''].filter(Boolean).join(' · ');
-  return `<div class="hoje-linha ${canc?'feito':''}"><div class="h">${hh(b.hora_inicio)}–${hh(b.hora_fim)}</div>
+  return `<div class="hoje-linha ${canc?'feito':''}"><div class="h"><b>${hh(b.hora_inicio)}</b><span>${hh(b.hora_fim)}</span></div>
     <div class="corpo" style="flex:1"><div class="tit">${pt(b.cor || h.cor)} <b>${esc(b.titulo)}</b> ${h.tipo !== 'escolar' ? `<span class="tag">${esc(h.nome)}</span>` : ''}</div>
     ${extra ? `<div class="mut peq">${esc(extra)}</div>` : ''}
     ${alt ? `<span class="alt">${alt.tipo==='suprimida'?'Sem aula':alt.tipo==='substituida'?'Substituição':alt.tipo==='sala'?'Sala: '+esc(alt.nova_sala||'?'):'Nota'}${alt.nota?' — '+esc(alt.nota):''}</span>` : ''}
     ${h.tipo === 'atividade' && at && (at.quem_leva || at.quem_busca) ? `<div class="mut peq">${at.quem_leva?'Leva: '+esc(at.quem_leva):''}${at.quem_leva&&at.quem_busca?' · ':''}${at.quem_busca?'Busca: '+esc(at.quem_busca):''}</div>` : ''}</div></div>`;
 }
+function secHoje(k, ic, tit, n, corpo, vazio){
+  if (!n) return `<div class="hj-ok" data-k="${k}"><span class="hj-ic">${ic}</span><span>${vazio}</span><span class="hj-v">✓</span></div>`;
+  return `<section class="hj-sec" data-k="${k}"><div class="hj-t"><span class="hj-ic">${ic}</span><span>${tit}</span><span class="hj-n">${n}</span></div>${corpo}</section>`;
+}
 function cartaoHoje(c, ds, am){
   const bl = blocosDoDia(c.id, ds), mat = materialDoDia(c.id, am);
   const tp = ativos('tpc').filter(t => t.crianca_id === c.id && t.estado === 'pendente').sort(porPrazo).slice(0, 5);
   const ts = ativos('testes').filter(t => t.crianca_id === c.id && t.data >= hoje() && diasAte(t.data) <= 21).sort((a,b) => a.data < b.data ? -1 : 1).slice(0, 4);
-  return `<div class="card faixa" style="--c:${esc(c.cor)}"><h2>${avatar(c)} ${esc(c.nome)} <span class="mut peq" style="font-weight:400">${esc([c.ano, c.turma].filter(Boolean).join(' · '))}</span></h2>
-    <div class="sec-t">Aulas e atividades</div>${bl.length ? bl.map(x => linhaBloco(x, ds)).join('') : '<div class="vazio">Nada marcado para este dia. 🎉</div>'}
-    <div class="sec-t">Para a mochila ${S.ui.off === 0 ? 'de amanhã' : '(dia seguinte)'}</div>
-    ${mat.length ? `<ul class="lista">${mat.map(m => `<li><div class="corpo"><b>${esc(m.texto)}</b> <span class="mut peq">· ${esc(m.de)}</span></div></li>`).join('')}</ul>` : '<div class="vazio">Sem material especial.</div>'}
-    <div class="sec-t">TPC por fazer</div>
-    ${tp.length ? `<ul class="lista">${tp.map(t => linhaTpc(t, false)).join('')}</ul>` : '<div class="vazio">Sem TPC pendente. 👏</div>'}
-    <div class="sec-t">Próximos testes</div>
-    ${ts.length ? `<ul class="lista">${ts.map(t => linhaTeste(t, false)).join('')}</ul>` : '<div class="vazio">Sem testes nas próximas 3 semanas.</div>'}</div>`;
+  const resumo = [bl.length ? `🏫 ${bl.length}` : '', tp.length ? `📝 ${tp.length}` : '', ts.length ? `🎯 ${ts.length}` : ''].filter(Boolean);
+  return `<div class="card hj" style="--c:${esc(c.cor)}"><div class="hj-cab"><span class="hj-av">${avatar(c)}</span><div class="hj-nome"><b>${esc(c.nome)}</b><span>${esc([c.ano, c.turma].filter(Boolean).join(' · '))}</span></div>
+      <div class="hj-res">${resumo.length ? resumo.map(r => `<span>${r}</span>`).join('') : '<span>😎 Dia livre</span>'}</div></div>
+    <div class="hj-corpo">
+    ${secHoje('aulas', '🏫', 'Aulas e atividades', bl.length, bl.map(x => linhaBloco(x, ds)).join(''), 'Sem aulas nem atividades')}
+    ${secHoje('mochila', '🎒', 'Mochila de ' + (S.ui.off === 0 ? 'amanhã' : 'dia seguinte'), mat.length, `<ul class="lista">${mat.map(m => `<li><div class="corpo"><b>${esc(m.texto)}</b> <span class="mut peq">· ${esc(m.de)}</span></div></li>`).join('')}</ul>`, 'Sem material especial')}
+    ${secHoje('tpc', '📝', 'TPC por fazer', tp.length, `<ul class="lista">${tp.map(t => linhaTpc(t, false)).join('')}</ul>`, 'Sem TPC pendente')}
+    ${secHoje('testes', '🎯', 'Próximos testes', ts.length, `<ul class="lista">${ts.map(t => linhaTeste(t, false)).join('')}</ul>`, 'Sem testes nas próximas 3 semanas')}</div></div>`;
 }
 function cartaoFamiliaHoje(){
   const ev = ativos('eventos').filter(e => !(ehFilho() && e.crianca_id && e.crianca_id !== S.me.crianca_id))
@@ -898,6 +957,12 @@ function linhaItem(i){
 
 /* ---------- FAMÍLIA ---------- */
 const sec = (k, titulo, corpo, extra='') => `<details class="card" data-sec="${k}" ${S.ui.secs?.[k] ? 'open' : ''}><summary>${titulo}${extra}</summary>${corpo}</details>`;
+function htmlAparencia(){
+  const t = lerTema(), pal = PALETAS[t.paleta] ? t.paleta : 'verde', modo = t.modo || 'auto';
+  return `<p class="mut peq" style="margin:0">Escolhe as cores. Isto só muda <b>neste telemóvel</b>.</p>
+    <div class="pal" role="group" aria-label="Paleta de cores">${Object.entries(PALETAS).map(([k,[n,bg,pr]]) => `<button type="button" data-act="tema-paleta" data-p="${k}" aria-pressed="${k===pal}"><i><b style="background:${bg}"></b><b style="background:${pr}"></b></i>${n}</button>`).join('')}</div>
+    <div class="seg" role="group" aria-label="Modo"><button type="button" class="chip" data-act="tema-modo" data-m="claro" aria-pressed="${modo==='claro'}">☀️ Claro</button><button type="button" class="chip" data-act="tema-modo" data-m="escuro" aria-pressed="${modo==='escuro'}">🌙 Escuro</button><button type="button" class="chip" data-act="tema-modo" data-m="auto" aria-pressed="${modo==='auto'}">📱 Automático</button></div>`;
+}
 function htmlAvisos(){
   const e = S.avisos || 'desligado';
   if (e === 'indisponivel') return '<p class="mut">Este telemóvel ou navegador não suporta avisos. No Android, abre a app instalada (ou o Chrome).</p>';
@@ -909,21 +974,22 @@ function vFamilia(){
   let h = cab(S.famNome, `${PAPEIS[papel()]} · ${S.me.nome}`);
   h += sec('ajuda', '❓ Ajuda e passo a passo', htmlAjuda());
   h += sec('avisos', '🔔 Avisos neste telemóvel', htmlAvisos());
+  h += sec('aparencia', '🎨 Aparência (cores e modo escuro)', htmlAparencia());
   const ms = S.d.membros || [], pend = ms.filter(m => m.estado === 'pendente');
-  const ped = (S.d.pedidos_alteracao || []).slice().sort((a,b) => (b.criado_em||'') < (a.criado_em||'') ? -1 : 1);
+  const ped = (S.d.pedidos_alteracao || []).filter(p => !p.apagado_em).slice().sort((a,b) => (b.criado_em||'') < (a.criado_em||'') ? -1 : 1);
   const pedPend = ped.filter(p => p.estado === 'pendente');
   // pedidos
   const meus = ehFilho() ? ped.filter(p => p.criado_por === S.user.id) : ped;
   h += sec('pedidos', '✋ Pedidos de alteração', `${meus.length ? `<ul class="lista">${meus.slice(0, 20).map(p => `<li><div class="corpo"><div class="tit">${esc(p.mensagem)}</div>
     <div class="mut peq">${esc(nomeMembro(p.criado_por) || '—')} · ${esc(p.tipo)} ${p.crianca_id ? '· ' + esc(crianca(p.crianca_id)?.nome || '') : ''} · ${esc(fmtData((p.criado_em||'').slice(0,10)))}</div>
     ${p.resposta ? `<div class="peq">↳ ${esc(p.resposta)}</div>` : ''}</div>
-    ${p.estado === 'pendente' ? (ehPrincipal() ? `<div class="fila"><button class="btn peq pri" data-act="pedido-resolver" data-id="${p.id}" data-r="aceite">Aceitar</button><button class="btn peq" data-act="pedido-resolver" data-id="${p.id}" data-r="recusado">Recusar</button></div>` : '<span class="tag warn">Pendente</span>') : `<span class="tag ${p.estado==='aceite'?'ok':'err'}">${p.estado==='aceite'?'Aceite':'Recusado'}</span>`}</li>`).join('')}</ul>` : '<div class="vazio">Sem pedidos.</div>'}
-    ${ehPais() || ehFilho() ? '<button class="btn" data-act="pedido-novo">✋ Novo pedido</button>' : ''}`, pedPend.length && ehPais() ? ` <span class="tag warn">${pedPend.length}</span>` : '');
+    ${p.estado === 'pendente' ? (ehPrincipal() ? `<div class="fila"><button class="btn peq pri" data-act="pedido-resolver" data-id="${p.id}" data-r="aceite">Aceitar</button><button class="btn peq" data-act="pedido-resolver" data-id="${p.id}" data-r="recusado">Recusar</button></div>` : '<span class="tag warn">Pendente</span>') : `<span class="tag ${p.estado==='aceite'?'ok':'err'}">${p.estado==='aceite'?'Aceite':'Recusado'}</span>`}${ehPrincipal() ? `<button class="btn peq" data-act="pedido-apagar" data-id="${p.id}" aria-label="Apagar pedido" title="Apagar">🗑</button>` : ''}</li>`).join('')}</ul>` : '<div class="vazio">Sem pedidos.</div>'}
+    <div class="fila">${ehPais() || ehFilho() ? '<button class="btn" data-act="pedido-novo">✋ Novo pedido</button>' : ''}${ehPrincipal() && ped.some(p => p.estado !== 'pendente') ? '<button class="btn" data-act="pedidos-limpar">🧹 Limpar os já respondidos</button>' : ''}</div>`, pedPend.length && ehPais() ? ` <span class="tag warn">${pedPend.length}</span>` : '');
   // membros
   h += sec('membros', '👥 Quem está na família', `${ms.filter(m => m.estado !== 'removido').map(m => {
     const c = m.crianca_id ? crianca(m.crianca_id) : null;
     return `<div class="fila sp" style="padding:8px 0;border-top:1px solid var(--bd)"><div>${avatar(m, c ? c.cor : '#0f766e')} <b>${esc(m.nome)}</b> ${m.user_id === S.user.id ? '<span class="mut peq">(tu)</span>' : ''}
-      <div class="mut peq">${PAPEIS[m.papel]}${c ? ' · ' + esc(c.nome) : ''}${m.papel === 'adulto' && m.pode_editar_horarios ? ' · edita horários' : ''}</div></div>
+      <div class="mut peq">${PAPEIS[m.papel]}${c ? ' · ' + esc(c.nome) : ''}${m.papel === 'adulto' && m.pode_editar_horarios ? ' · edita horários' : ''}${m.papel === 'filho' && m.ve_compras === false ? ' · sem compras' : ''}</div></div>
       <div class="fila">${m.estado === 'pendente' ? (ehPrincipal() ? `<span class="tag warn">Pendente</span><button class="btn peq pri" data-act="membro-aprovar" data-id="${m.id}">Aprovar</button><button class="btn peq" data-act="membro-remover" data-id="${m.id}">Recusar</button>` : '<span class="tag warn">Pendente</span>') : ''}
       ${m.estado === 'ativo' && ehPrincipal() ? `<button class="btn peq" data-act="membro-editar" data-id="${m.id}">✏️ Editar</button>` : ''}</div></div>`;
   }).join('')}`, pend.length && ehPrincipal() ? ` <span class="tag warn">${pend.length}</span>` : '');
@@ -1311,12 +1377,13 @@ function formMembro(m){
   const campos = [{name:'nome', label:'Nome', required:true, max:60, value:m.nome}, {name:'icone', label:'Ícone', type:'icone', value:m.icone}];
   if (!eu) campos.push({name:'papel', label:'Papel', type:'select', value:m.papel, options:optsIdx(Object.entries(PAPEIS))},
     {name:'crianca_id', label:'Filho/a (se for um filho)', type:'select', options:criancaOpts(true).map(o => o.v === '' ? {v:'', l:'—'} : o), value:m.crianca_id || ''},
-    {name:'pode_editar_horarios', label:'Pode editar horários (adultos)', type:'checkbox', value:m.pode_editar_horarios});
+    {name:'pode_editar_horarios', label:'Pode editar horários (adultos)', type:'checkbox', value:m.pode_editar_horarios},
+    {name:'ve_compras', label:'🛒 Mostrar a lista de compras (filhos)', type:'checkbox', value:m.ve_compras !== false});
   abrirForm({titulo:'Editar membro', fields:campos,
     extra: !eu ? `<button type="button" class="btn per esq" data-act="membro-remover" data-id="${m.id}">Remover acesso</button>` : '',
     aoGuardar: async v => {
       if (!eu && v.papel === 'filho' && !v.crianca_id) { toast('Escolhe qual é a criança deste filho.', 'err'); return false; }
-      await gravar('membros', m.id, eu ? {nome:v.nome, icone:v.icone} : {nome:v.nome, icone:v.icone, papel:v.papel, crianca_id: v.papel === 'filho' ? v.crianca_id : null, pode_editar_horarios: v.papel === 'adulto' && v.pode_editar_horarios});
+      await gravar('membros', m.id, eu ? {nome:v.nome, icone:v.icone} : {nome:v.nome, icone:v.icone, papel:v.papel, crianca_id: v.papel === 'filho' ? v.crianca_id : null, pode_editar_horarios: v.papel === 'adulto' && v.pode_editar_horarios, ve_compras: !!v.ve_compras});
     }});
 }
 function formCodigo(){
@@ -1479,6 +1546,9 @@ const ACOES = {
   'e-crianca': d => { S.ui.eCrianca = d.id; render(true); },
   'c-lista': d => { S.ui.lista = d.id; S.hist = null; render(true); },
   'horario-novo': () => formHorario(null),
+  'tema-alt': () => { const t = lerTema(); t.modo = temaEscuro() ? 'claro' : 'escuro'; gravarTema(t); aplicarTema(); render(true); },
+  'tema-paleta': d => { const t = lerTema(); t.paleta = d.p; gravarTema(t); aplicarTema(); render(true); },
+  'tema-modo': d => { const t = lerTema(); t.modo = d.m; gravarTema(t); aplicarTema(); render(true); },
   'ativ-pausa': d => {
     const h = porId('horarios', d.id); if (!h) return;
     abrirForm({titulo:'⏸ Pausar avisos — ' + h.nome, aviso:'Durante estes dias não chega nenhum aviso desta atividade. Depois volta tudo ao normal sozinho.',
@@ -1505,6 +1575,18 @@ const ACOES = {
   'proposta-aprovar': d => d.t === 'tpc' ? otimista('tpc', d.id, {estado:'pendente'}) : otimista('testes', d.id, {estado:'confirmado'}),
   'pedido-novo': d => { fecharModal(); formPedido(d.tipo); },
   'pedido-resolver': d => formResolver(d.id, d.r),
+  'pedido-apagar': async d => {
+    const agora = new Date().toISOString();
+    await atualiza('pedidos_alteracao', d.id, {apagado_em:agora}); await recarregar('pedidos_alteracao');
+    toast('Pedido apagado.', '', {rotulo:'Desfazer', fn: async () => { try { await atualiza('pedidos_alteracao', d.id, {apagado_em:null}); await recarregar('pedidos_alteracao'); } catch (e) { toast(msgErro(e), 'err'); } }});
+  },
+  'pedidos-limpar': async () => {
+    const lista = (S.d.pedidos_alteracao || []).filter(p => !p.apagado_em && p.estado !== 'pendente');
+    if (!lista.length || !(await confirmar('Apagar os ' + lista.length + ' pedidos já respondidos? Os pendentes ficam.', 'Apagar', true))) return;
+    const agora = new Date().toISOString();
+    await run(S.sb.from('pedidos_alteracao').update({apagado_em:agora}).in('id', lista.map(p => p.id)).select());
+    await recarregar('pedidos_alteracao'); toast('Pedidos respondidos apagados.', 'ok');
+  },
   'lista-nova': () => formLista(),
   'concluir': async d => {
     const n = await run(S.sb.rpc('concluir_compras', {p_lista:d.id}));
