@@ -242,6 +242,25 @@ details.ajuda{border-top:1px solid var(--bd);padding:2px 0}details.ajuda summary
 .pal i{display:flex;width:44px;height:26px;border-radius:8px;overflow:hidden;border:1px solid var(--bd)}
 .pal i b{flex:1}
 
+/* ---------- mensagens ---------- */
+.msg-btn{position:relative}
+.bolinha{position:absolute;top:-6px;right:-6px;background:var(--err);color:#fff;border-radius:99px;min-width:18px;height:18px;font-size:.7rem;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.msgs{display:flex;flex-direction:column;gap:6px;padding-bottom:8px}
+.msg-dia{align-self:center;color:var(--mut);font-size:.78rem;background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:1px 10px;margin:6px 0 2px}
+.msg{display:flex}.msg.eu{justify-content:flex-end}
+.msg-b{max-width:82%;background:var(--card);border:1px solid var(--bd);border-radius:16px 16px 16px 4px;padding:7px 11px}
+.msg.eu .msg-b{background:var(--pri-soft);border-color:transparent;border-radius:16px 16px 4px 16px}
+.msg-n{display:block;font-size:.78rem;color:var(--pri)}
+.msg-t{white-space:pre-wrap;word-break:break-word}
+.msg-h{font-size:.7rem;color:var(--mut);text-align:right;margin-top:2px}
+.msg-x{background:none;border:0;cursor:pointer;font-size:.8rem;padding:0 2px;opacity:.7}
+.msg-form{position:sticky;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 6px);background:var(--bg);padding:8px 0 4px;margin-top:6px;border-top:1px solid var(--bd)}
+.msg-rap{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.msg-rap .chip{white-space:nowrap;font-size:.85rem;flex:none}
+.msg-linha{display:flex;gap:8px;align-items:flex-end}
+.msg-linha textarea{flex:1;min-height:44px;max-height:120px;resize:none;border-radius:14px;padding:10px 12px;border:1px solid var(--bd);background:var(--card)}
+@media (min-width:900px){.msg-form{bottom:0}}
+
 </style>
 </head>
 <body>
@@ -264,7 +283,7 @@ const PAPEIS = {principal:'Principal',adulto:'Adulto',filho:'Filho',convidado:'C
 const TIPOS_HORARIO = {escolar:'Horário escolar',atividade:'Atividade (futebol, explicações…)',estudo:'Estudo',outro:'Outro'};
 const TIPOS_TESTE = {teste:'Teste',ficha:'Ficha de avaliação',trabalho:'Trabalho',apresentacao:'Apresentação',exame:'Exame',outro:'Outro'};
 const TABELAS = ['criancas','disciplinas','horarios','blocos_horario','alteracoes_dia','atividades','tpc','testes',
-  'pedidos_alteracao','listas_compras','itens_compra','tarefas','eventos','notas','membros','codigos_convite'];
+  'pedidos_alteracao','listas_compras','itens_compra','tarefas','eventos','notas','membros','codigos_convite','mensagens'];
 const APAGAR_ADULTO = ['itens_compra','tarefas','eventos','notas','tpc','testes','listas_compras'];
 const CFG_KEY = 'familia_cfg_v1', FAM_KEY = 'familia_atual_v1';
 
@@ -300,7 +319,7 @@ const podeApagar = t => ehPrincipal() || (papel()==='adulto' && APAGAR_ADULTO.in
 const ativos = t => (S.d[t]||[]).filter(x => !x.apagado_em);
 const criancas = () => ativos('criancas');
 const crianca = id => (S.d.criancas||[]).find(c => c.id === id);
-const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '02/12 17:09';
+const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '02/12 20:37';
 const ICONES = [
   ['Pessoas', ['👶','🧒','👦','👧','🧑','👱','👱‍♀️','👨','👩','🧔','👨‍🦰','👩‍🦰','👨‍🦱','👩‍🦱','👨‍🦳','👩‍🦳','👨‍🦲','👩‍🦲','🧓','👴','👵','🙂','😀','😎','🤓','🥳','😇','🤠']],
   ['Famílias', ['👨‍👩‍👧','👨‍👩‍👦','👨‍👩‍👧‍👦','👩‍👧','👨‍👦','👪','🧑‍🤝‍🧑']],
@@ -334,6 +353,14 @@ async function atualiza(tabela, id, obj){            // update que falha se o RL
   if (!d || !d.length) throw new Error('Sem permissão para esta alteração.');
   return d[0];
 }
+
+/* ---------- mensagens ---------- */
+const chaveLido = () => 'fam_msg_lido_' + S.fam;
+const msgLido = () => { try { return localStorage.getItem(chaveLido()) || ''; } catch { return ''; } };
+const msgLista = () => (S.d.mensagens || []).filter(m => !m.apagado_em).sort((a,b) => a.criado_em < b.criado_em ? -1 : 1);
+const msgNaoLidas = () => { const l = msgLido(); return msgLista().filter(m => m.criado_por !== S.user?.id && m.criado_em > l).length; };
+function msgMarcarLidas(){ const u = msgLista().filter(m => m.criado_por !== S.user?.id).pop(); if (u) { try { localStorage.setItem(chaveLido(), u.criado_em); } catch {} } }
+function fmtMsgHora(iso){ const d = new Date(iso), h = isoDate(new Date()) === isoDate(d); return (h ? '' : d.toLocaleDateString('pt-PT', {day:'numeric', month:'short'}) + ', ') + d.toLocaleTimeString('pt-PT', {hour:'2-digit', minute:'2-digit'}); }
 
 /* ---------- aparência (paleta + modo claro/escuro) ---------- */
 const PALETAS = {verde:['Verde', '#f1f6f4', '#0f766e'], azul:['Azul', '#eef3f9', '#2f5fb3'], rosa:['Rosa', '#faf1f4', '#b0376f'], areia:['Areia', '#f7f3ec', '#a8641c']};
@@ -528,6 +555,7 @@ async function carregarTabela(t){
   const f = S.fam; let q = S.sb.from(t).select('*').eq('familia_id', f);
   if (t === 'itens_compra') q = q.is('concluido_em', null).limit(800);
   else if (t === 'tpc' || t === 'testes') q = q.order('criado_em', {ascending:false}).limit(600);
+  else if (t === 'mensagens') q = q.order('criado_em', {ascending:false}).limit(150);
   else q = q.limit(1500);
   S.d[t] = await run(q);
   if (t === 'codigos_convite' && !ehPrincipal()) S.d[t] = [];
@@ -740,14 +768,15 @@ function render(manterScroll){
   const semCompras = ehFilho() && S.me.ve_compras === false;
   if (semCompras && S.ui.tab === 'compras') S.ui.tab = 'hoje';
   const abas = [['hoje','🏠','Hoje'],['horarios','📅','Horários'],['estudo','📚','Estudo']].concat(semCompras ? [] : [['compras','🛒','Compras']], [['familia','👨‍👩‍👧','Família']]);
-  const vista = {hoje:vHoje, horarios:vHorarios, estudo:vEstudo, compras:vCompras, familia:vFamilia}[S.ui.tab]();
+  const vista = {hoje:vHoje, horarios:vHorarios, estudo:vEstudo, compras:vCompras, familia:vFamilia, mensagens:vMensagens}[S.ui.tab]();
   app().innerHTML = `<div id="shell"><nav id="nav" aria-label="Principal"><div class="marca"><img src="icon-192.png" alt="">${esc(S.famNome)}</div>
     ${abas.map(([k,ic,l]) => `<button data-act="aba" data-aba="${k}" ${S.ui.tab===k?'aria-current="page"':''}><span class="ic" aria-hidden="true">${ic}</span><span>${l}</span>${(k==='estudo'&&p.estudo)||(k==='familia'&&p.familia)?`<span class="pt">${k==='estudo'?p.estudo:p.familia}</span>`:''}</button>`).join('')}<div class="versao" title="${esc(dataVersao())}">${esc(fmtVersao())}</div></nav>
     <main id="main">${vista}</main></div><div id="toasts" aria-live="polite"></div>`;
   restauraFoco(foco);
+  if (S.ui.tab === 'mensagens') { msgMarcarLidas(); if (!manterScroll || S.ui.msgFim) { window.scrollTo(0, document.body.scrollHeight); S.ui.msgFim = false; } return; }
   if (manterScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
 }
-const cab = (t, sub='', dir='') => `<div class="cab"><div><h1>${esc(t)} <small class="ver" data-act="ver-versao" title="Toca para ver se há versão nova">${esc(fmtVersao())}</small></h1>${sub?`<div class="sub">${esc(sub)}</div>`:''}</div><div class="fila">${dir || ''}<button class="btn tema-btn" data-act="tema-alt" aria-label="${temaEscuro() ? 'Mudar para modo claro' : 'Mudar para modo escuro'}" title="${temaEscuro() ? 'Modo claro' : 'Modo escuro'}">${temaEscuro() ? '☀️' : '🌙'}</button></div></div>`;
+const cab = (t, sub='', dir='') => `<div class="cab"><div><h1>${esc(t)} <small class="ver" data-act="ver-versao" title="Toca para ver se há versão nova">${esc(fmtVersao())}</small></h1>${sub?`<div class="sub">${esc(sub)}</div>`:''}</div><div class="fila">${dir || ''}${podeMensagens() ? `<button class="btn tema-btn msg-btn" data-act="msgs-abrir" aria-label="Mensagens" title="Mensagens da família">💬${msgNaoLidas() ? `<span class="bolinha">${msgNaoLidas() > 9 ? '9+' : msgNaoLidas()}</span>` : ''}</button>` : ''}<button class="btn tema-btn" data-act="tema-alt" aria-label="${temaEscuro() ? 'Mudar para modo claro' : 'Mudar para modo escuro'}" title="${temaEscuro() ? 'Modo claro' : 'Modo escuro'}">${temaEscuro() ? '☀️' : '🌙'}</button></div></div>`;
 const vazioCriancas = () => `<div class="card vazio">${ehPrincipal() ? 'Ainda não há filhos registados. Vai a <b>Família → Crianças</b> para os acrescentar.' : 'Ainda não há filhos registados. Pede ao principal para os acrescentar.'}
   ${ehPrincipal() ? '<div style="margin-top:8px"><button class="btn pri" data-act="crianca-nova">＋ Acrescentar criança</button></div>' : ''}</div>`;
 const pt = c => `<span class="pt-cor" style="background:${esc(c)}"></span>`;
@@ -969,6 +998,23 @@ function htmlAvisos(){
   if (e === 'bloqueado') return '<p class="mut">Os avisos estão bloqueados. Ativa-os nas definições do telemóvel (Aplicações → Em Família → Notificações) e volta aqui.</p>';
   if (e === 'ativo') return '<p>✅ <b>Avisos ligados</b> neste telemóvel. Recebes os lembretes de TPC, testes, afazeres e datas.</p><button class="btn" data-act="avisos-desativar">Desligar avisos</button> <button class="btn" data-act="avisos-testar">Enviar um aviso de teste</button>';
   return '<p class="mut">Liga os avisos para receberes os lembretes de TPC, testes, afazeres e datas, mesmo com a app fechada.</p><button class="btn pri" data-act="avisos-ativar">🔔 Ligar avisos</button>';
+}
+const podeMensagens = () => ['principal','adulto','filho'].includes(papel());
+const MSG_RAPIDAS = ['👍 Visto', '🚗 Já vou buscar', '📚 TPC feito', '⏰ Vou chegar atrasado/a', '🆘 Preciso de ajuda'];
+function vMensagens(){
+  const l = msgLista(), meu = S.user.id;
+  let dia = '';
+  const bolhas = l.map(m => {
+    const d = (m.criado_em || '').slice(0, 10), cab = d !== dia ? `<div class="msg-dia">${esc(d === isoDate(new Date()) ? 'Hoje' : fmtData(d))}</div>` : ''; dia = d;
+    const meuM = m.criado_por === meu;
+    return cab + `<div class="msg ${meuM ? 'eu' : ''}"><div class="msg-b">${meuM ? '' : `<b class="msg-n">${esc(nomeMembro(m.criado_por) || 'Família')}</b>`}<div class="msg-t">${esc(m.texto)}</div><div class="msg-h">${esc(fmtMsgHora(m.criado_em).replace(/^.*, /, ''))}${ehPrincipal() ? ` <button class="msg-x" data-act="msg-apagar" data-id="${m.id}" aria-label="Apagar mensagem">🗑</button>` : ''}</div></div></div>`;
+  }).join('');
+  return `<div class="cab"><div><h1>💬 Mensagens</h1><div class="sub">Só para o que é importante na app. O resto, como sempre, por telefone.</div></div><div class="fila"><button class="btn" data-act="msgs-fechar">✕ Fechar</button></div></div>
+    <div class="msgs">${bolhas || '<div class="card vazio">Ainda não há mensagens. Escreve a primeira em baixo. 👇</div>'}</div>
+    <form class="msg-form" data-submit="msg-enviar" autocomplete="off">
+      <div class="msg-rap">${MSG_RAPIDAS.map(t => `<button type="button" class="chip" data-act="msg-rapida" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+      <div class="msg-linha"><textarea id="msg-txt" name="texto" rows="1" maxlength="500" placeholder="Escreve uma mensagem…" aria-label="Mensagem">${esc(S.ui.rasc || '')}</textarea><button class="btn pri" aria-label="Enviar">Enviar ➤</button></div>
+    </form>`;
 }
 function vFamilia(){
   let h = cab(S.famNome, `${PAPEIS[papel()]} · ${S.me.nome}`);
@@ -1510,6 +1556,13 @@ const ACOES = {
   'sair': () => sair(),
   'verificar-pendente': () => depoisLogin(),
   'aba': d => { S.ui.tab = d.aba; render(); },
+  'msgs-abrir': () => { S.ui.volta = S.ui.tab === 'mensagens' ? (S.ui.volta || 'hoje') : S.ui.tab; S.ui.tab = 'mensagens'; S.ui.msgFim = true; render(); },
+  'msgs-fechar': () => { S.ui.tab = S.ui.volta || 'hoje'; render(); },
+  'msg-rapida': d => { const i = $('#msg-txt'); if (!i) return; i.value = d.t; S.ui.rasc = d.t; i.focus(); },
+  'msg-apagar': async d => {
+    if (!(await confirmar('Apagar esta mensagem para todos?', 'Apagar', true))) return;
+    await atualiza('mensagens', d.id, {apagado_em:new Date().toISOString()}); await recarregar('mensagens');
+  },
   'ir': d => { S.ui.tab = d.aba; render(); },
   'dia-': () => { S.ui.off--; render(true); }, 'dia0': () => { S.ui.off = 0; render(true); }, 'dia+': () => { S.ui.off++; render(true); },
   'h-crianca': d => { S.ui.hCrianca = d.id; S.ui.hHorario = null; render(true); },
@@ -1691,6 +1744,10 @@ const SUBMETER = {
     await Promise.all([recarregar('horarios'), recarregar('atividades'), recarregar('blocos_horario')]);
     fecharModal(); toast('Atividade guardada ✅', 'ok');
   },
+  'msg-enviar': async f => {
+    const t = f.texto.value.trim(); if (!t) return;
+    await gravar('mensagens', null, {texto:t}); S.ui.rasc = ''; S.ui.msgFim = true; f.texto.value = ''; render();
+  },
   'entrar-codigo': async f => { await entrarComCodigo(f.nome.value.trim(), f.codigo.value.trim()); },
   'criar-familia': async f => { await criarFamilia(f.familia.value.trim(), f.nome.value.trim()); },
   'item-novo': async (f) => {
@@ -1737,6 +1794,8 @@ window.addEventListener('offline', () => toast('Estás sem internet. Algumas aç
 window.addEventListener('online', () => { toast('Ligação reposta.', 'ok'); if (S.carregado) carregarTudo().then(() => render(true)).catch(() => {}); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+
+document.addEventListener('input', e => { if (e.target && e.target.id === 'msg-txt') { (S.ui ||= {}).rasc = e.target.value; e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px'; } });
 
 </script>
 </body>
