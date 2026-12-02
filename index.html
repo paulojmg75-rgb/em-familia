@@ -321,7 +321,7 @@ const podeApagar = t => ehPrincipal() || (papel()==='adulto' && APAGAR_ADULTO.in
 const ativos = t => (S.d[t]||[]).filter(x => !x.apagado_em);
 const criancas = () => ativos('criancas');
 const crianca = id => (S.d.criancas||[]).find(c => c.id === id);
-const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '02/12 21:04';
+const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '02/12 21:26';
 const ICONES = [
   ['Pessoas', ['👶','🧒','👦','👧','🧑','👱','👱‍♀️','👨','👩','🧔','👨‍🦰','👩‍🦰','👨‍🦱','👩‍🦱','👨‍🦳','👩‍🦳','👨‍🦲','👩‍🦲','🧓','👴','👵','🙂','😀','😎','🤓','🥳','😇','🤠']],
   ['Famílias', ['👨‍👩‍👧','👨‍👩‍👦','👨‍👩‍👧‍👦','👩‍👧','👨‍👦','👪','🧑‍🤝‍🧑']],
@@ -427,6 +427,17 @@ async function avisosEstado(){
   if (Notification.permission === 'denied') return 'bloqueado';
   try { const r = await navigator.serviceWorker.ready; return (await r.pushManager.getSubscription()) ? 'ativo' : 'desligado'; } catch { return 'desligado'; }
 }
+async function reverAvisos(){
+  try {
+    const n = await avisosEstado();
+    if (n === S.avisos) return;
+    S.avisos = n;
+    if (n === 'desligado' && 'Notification' in window && Notification.permission === 'granted') { try { await ativarAvisos(); } catch {} }
+    render(true);
+  } catch {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) reverAvisos(); });
+window.addEventListener('focus', () => reverAvisos());
 const APK_ATUAL = 2, APK_URL = '/em-familia.apk';
 function apkInfo(){
   let twa = false, ver = 1;
@@ -1024,7 +1035,7 @@ function htmlAvisos(){
   const e = S.avisos || 'desligado';
   if (e === 'indisponivel') return '<p class="mut">Este telemóvel ou navegador não suporta avisos. No Android, abre a app instalada (ou o Chrome).</p>';
   if (e === 'bloqueado' && apkAntiga()) return `<p class="mut">Esta versão da app é antiga e não consegue receber avisos.</p><a class="btn pri" href="${APK_URL}" download>📲 Atualizar a app</a>`;
-  if (e === 'bloqueado') return '<p class="mut">Os avisos estão bloqueados. Ativa-os nas definições do telemóvel (Aplicações → Em Família → Notificações) e volta aqui.</p>';
+  if (e === 'bloqueado') return `<p>🔕 <b>Os avisos estão bloqueados</b> neste telemóvel.</p><p class="mut peq">Para os desbloquear, abre o navegador do telemóvel (Chrome ou Samsung Internet), vai a <b>Definições → Sites → Notificações</b>, procura <b>familia.gerirmais.com</b> e escolhe <b>Permitir</b>. Depois volta aqui: liga sozinho.</p><button class="btn" data-act="avisos-verificar">🔄 Verificar outra vez</button>`;
   if (e === 'ativo') return '<p>✅ <b>Avisos ligados</b> neste telemóvel. Recebes os lembretes de TPC, testes, afazeres e datas.</p><button class="btn" data-act="avisos-desativar">Desligar avisos</button> <button class="btn" data-act="avisos-testar">Enviar um aviso de teste</button>';
   return '<p class="mut">Liga os avisos para receberes os lembretes de TPC, testes, afazeres e datas, mesmo com a app fechada.</p><button class="btn pri" data-act="avisos-ativar">🔔 Ligar avisos</button>';
 }
@@ -1719,6 +1730,7 @@ const ACOES = {
   'trocar-familia': async d => { const m = S.memberships.find(x => x.familia_id === d.id); if (m) { S.carregado = false; await entrarFamilia(m); } },
   'instalar': async () => { const e = window.__instalar; if (!e) return; e.prompt(); await e.userChoice; window.__instalar = null; render(true); },
   'procurar-versao': async () => { await verificarVersao(false); },
+  'avisos-verificar': async () => { S.avisos = null; await reverAvisos(); if (S.avisos === 'bloqueado') toast('Ainda está bloqueado. Segue os passos acima.', 'err'); },
   'apk-depois': () => { adiar('fam_apk_ocultar', 2); render(true); },
   'avisos-depois': () => { adiar('fam_av_ocultar', 7); render(true); },
   'ver-versao': async () => { await verificarVersao(false); },
