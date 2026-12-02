@@ -300,7 +300,7 @@ const podeApagar = t => ehPrincipal() || (papel()==='adulto' && APAGAR_ADULTO.in
 const ativos = t => (S.d[t]||[]).filter(x => !x.apagado_em);
 const criancas = () => ativos('criancas');
 const crianca = id => (S.d.criancas||[]).find(c => c.id === id);
-const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '02/12 17:09';
+const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '02/12 17:01';
 const ICONES = [
   ['Pessoas', ['👶','🧒','👦','👧','🧑','👱','👱‍♀️','👨','👩','🧔','👨‍🦰','👩‍🦰','👨‍🦱','👩‍🦱','👨‍🦳','👩‍🦳','👨‍🦲','👩‍🦲','🧓','👴','👵','🙂','😀','😎','🤓','🥳','😇','🤠']],
   ['Famílias', ['👨‍👩‍👧','👨‍👩‍👦','👨‍👩‍👧‍👦','👩‍👧','👨‍👦','👪','🧑‍🤝‍🧑']],
@@ -718,7 +718,7 @@ function pendencias(){
   const o = {estudo:0, familia:0};
   if (ehPais()) {
     o.estudo = ativos('tpc').filter(t => t.estado === 'por_confirmar').length + ativos('testes').filter(t => t.estado === 'por_confirmar').length;
-    o.familia = (S.d.pedidos_alteracao||[]).filter(p => p.estado === 'pendente' && !p.apagado_em).length;
+    o.familia = (S.d.pedidos_alteracao||[]).filter(p => p.estado === 'pendente').length;
     if (ehPrincipal()) o.familia += (S.d.membros||[]).filter(m => m.estado === 'pendente').length;
   }
   return o;
@@ -976,15 +976,15 @@ function vFamilia(){
   h += sec('avisos', '🔔 Avisos neste telemóvel', htmlAvisos());
   h += sec('aparencia', '🎨 Aparência (cores e modo escuro)', htmlAparencia());
   const ms = S.d.membros || [], pend = ms.filter(m => m.estado === 'pendente');
-  const ped = (S.d.pedidos_alteracao || []).filter(p => !p.apagado_em).slice().sort((a,b) => (b.criado_em||'') < (a.criado_em||'') ? -1 : 1);
+  const ped = (S.d.pedidos_alteracao || []).slice().sort((a,b) => (b.criado_em||'') < (a.criado_em||'') ? -1 : 1);
   const pedPend = ped.filter(p => p.estado === 'pendente');
   // pedidos
   const meus = ehFilho() ? ped.filter(p => p.criado_por === S.user.id) : ped;
   h += sec('pedidos', '✋ Pedidos de alteração', `${meus.length ? `<ul class="lista">${meus.slice(0, 20).map(p => `<li><div class="corpo"><div class="tit">${esc(p.mensagem)}</div>
     <div class="mut peq">${esc(nomeMembro(p.criado_por) || '—')} · ${esc(p.tipo)} ${p.crianca_id ? '· ' + esc(crianca(p.crianca_id)?.nome || '') : ''} · ${esc(fmtData((p.criado_em||'').slice(0,10)))}</div>
     ${p.resposta ? `<div class="peq">↳ ${esc(p.resposta)}</div>` : ''}</div>
-    ${p.estado === 'pendente' ? (ehPrincipal() ? `<div class="fila"><button class="btn peq pri" data-act="pedido-resolver" data-id="${p.id}" data-r="aceite">Aceitar</button><button class="btn peq" data-act="pedido-resolver" data-id="${p.id}" data-r="recusado">Recusar</button></div>` : '<span class="tag warn">Pendente</span>') : `<span class="tag ${p.estado==='aceite'?'ok':'err'}">${p.estado==='aceite'?'Aceite':'Recusado'}</span>`}${ehPrincipal() ? `<button class="btn peq" data-act="pedido-apagar" data-id="${p.id}" aria-label="Apagar pedido" title="Apagar">🗑</button>` : ''}</li>`).join('')}</ul>` : '<div class="vazio">Sem pedidos.</div>'}
-    <div class="fila">${ehPais() || ehFilho() ? '<button class="btn" data-act="pedido-novo">✋ Novo pedido</button>' : ''}${ehPrincipal() && ped.some(p => p.estado !== 'pendente') ? '<button class="btn" data-act="pedidos-limpar">🧹 Limpar os já respondidos</button>' : ''}</div>`, pedPend.length && ehPais() ? ` <span class="tag warn">${pedPend.length}</span>` : '');
+    ${p.estado === 'pendente' ? (ehPrincipal() ? `<div class="fila"><button class="btn peq pri" data-act="pedido-resolver" data-id="${p.id}" data-r="aceite">Aceitar</button><button class="btn peq" data-act="pedido-resolver" data-id="${p.id}" data-r="recusado">Recusar</button></div>` : '<span class="tag warn">Pendente</span>') : `<span class="tag ${p.estado==='aceite'?'ok':'err'}">${p.estado==='aceite'?'Aceite':'Recusado'}</span>`}</li>`).join('')}</ul>` : '<div class="vazio">Sem pedidos.</div>'}
+    ${ehPais() || ehFilho() ? '<button class="btn" data-act="pedido-novo">✋ Novo pedido</button>' : ''}`, pedPend.length && ehPais() ? ` <span class="tag warn">${pedPend.length}</span>` : '');
   // membros
   h += sec('membros', '👥 Quem está na família', `${ms.filter(m => m.estado !== 'removido').map(m => {
     const c = m.crianca_id ? crianca(m.crianca_id) : null;
@@ -1575,18 +1575,6 @@ const ACOES = {
   'proposta-aprovar': d => d.t === 'tpc' ? otimista('tpc', d.id, {estado:'pendente'}) : otimista('testes', d.id, {estado:'confirmado'}),
   'pedido-novo': d => { fecharModal(); formPedido(d.tipo); },
   'pedido-resolver': d => formResolver(d.id, d.r),
-  'pedido-apagar': async d => {
-    const agora = new Date().toISOString();
-    await atualiza('pedidos_alteracao', d.id, {apagado_em:agora}); await recarregar('pedidos_alteracao');
-    toast('Pedido apagado.', '', {rotulo:'Desfazer', fn: async () => { try { await atualiza('pedidos_alteracao', d.id, {apagado_em:null}); await recarregar('pedidos_alteracao'); } catch (e) { toast(msgErro(e), 'err'); } }});
-  },
-  'pedidos-limpar': async () => {
-    const lista = (S.d.pedidos_alteracao || []).filter(p => !p.apagado_em && p.estado !== 'pendente');
-    if (!lista.length || !(await confirmar('Apagar os ' + lista.length + ' pedidos já respondidos? Os pendentes ficam.', 'Apagar', true))) return;
-    const agora = new Date().toISOString();
-    await run(S.sb.from('pedidos_alteracao').update({apagado_em:agora}).in('id', lista.map(p => p.id)).select());
-    await recarregar('pedidos_alteracao'); toast('Pedidos respondidos apagados.', 'ok');
-  },
   'lista-nova': () => formLista(),
   'concluir': async d => {
     const n = await run(S.sb.rpc('concluir_compras', {p_lista:d.id}));
