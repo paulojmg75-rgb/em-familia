@@ -18,9 +18,16 @@
   --bd:#d9e5e1;--ok:#15803d;--ok-soft:#dcfce7;--warn:#b45309;--warn-soft:#fef3c7;--err:#b91c1c;--err-soft:#fee2e2;
   --r:14px;--nav-h:62px;--sh:0 1px 2px rgba(10,50,45,.07),0 4px 14px rgba(10,50,45,.07);
 }
-@media (prefers-color-scheme:dark){:root{
-  --bg:#0b1613;--card:#13221f;--tx:#e8f3f0;--mut:#9ab5ae;--pri:#4fd1bd;--pri-tx:#06201c;--pri-soft:#163430;
-  --bd:#244039;--ok:#4ade80;--ok-soft:#14301f;--warn:#fbbf24;--warn-soft:#3a2d0c;--err:#f87171;--err-soft:#3b1717;--sh:none}}
+/* paletas (claro) — a verde é a base */
+:root[data-paleta=azul]{--bg:#eef3f9;--tx:#101b2e;--mut:#566a86;--pri:#2f5fb3;--pri-soft:#dde7f6;--bd:#d6e0ee}
+:root[data-paleta=rosa]{--bg:#faf1f4;--tx:#2a121c;--mut:#7f5a6b;--pri:#b0376f;--pri-soft:#f6dde8;--bd:#ecd8e1}
+:root[data-paleta=areia]{--bg:#f7f3ec;--tx:#26200f;--mut:#756a52;--pri:#a8641c;--pri-soft:#f3e3cc;--bd:#e8dfcf}
+/* escuro (aplicado por JS: data-esc=1, automático ou escolhido) */
+:root[data-esc="1"]{--card:#13221f;--ok:#4ade80;--ok-soft:#14301f;--warn:#fbbf24;--warn-soft:#3a2d0c;--err:#f87171;--err-soft:#3b1717;--sh:none;color-scheme:dark;
+  --bg:#0b1613;--tx:#e8f3f0;--mut:#9ab5ae;--pri:#4fd1bd;--pri-tx:#06201c;--pri-soft:#163430;--bd:#244039}
+:root[data-esc="1"][data-paleta=azul]{--bg:#0a1220;--card:#121d33;--tx:#e6eefc;--mut:#93a8c9;--pri:#7aa7ff;--pri-tx:#08142b;--pri-soft:#17284a;--bd:#223556}
+:root[data-esc="1"][data-paleta=rosa]{--bg:#1a0e14;--card:#26141d;--tx:#fbe9f1;--mut:#c79bb0;--pri:#f08cbc;--pri-tx:#2a0a19;--pri-soft:#43182e;--bd:#4a2437}
+:root[data-esc="1"][data-paleta=areia]{--bg:#181108;--card:#241a0d;--tx:#fbefdc;--mut:#c9ab84;--pri:#e8a35c;--pri-tx:#2a1202;--pri-soft:#43280f;--bd:#4a361c}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100dvh}
@@ -202,30 +209,38 @@ details.ajuda{border-top:1px solid var(--bd);padding:2px 0}details.ajuda summary
 
 .ver{font-size:.42em;font-weight:500;color:var(--mut,#667);opacity:.8;margin-left:6px;white-space:nowrap;vertical-align:middle;cursor:pointer}
 
-/* ---------- Ecrã Hoje: cartão por criança, secções com cor e ícone ---------- */
-.card.hj{padding:0;overflow:hidden;border:0;box-shadow:var(--sh)}
-.hj-cab{display:flex;align-items:center;gap:12px;padding:14px;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 70%,#000));color:#fff;flex-wrap:wrap}
-.hj-av{font-size:1.9rem;line-height:1;background:rgba(255,255,255,.22);border-radius:50%;width:52px;height:52px;display:grid;place-items:center;flex:none}
+/* ---------- Ecrã Hoje: cartão por criança, secções suaves com ícone ---------- */
+.card.hj{padding:0;overflow:hidden}
+.hj-cab{display:flex;align-items:center;gap:12px;padding:12px 14px;background:color-mix(in srgb,var(--c) 13%,var(--card));border-bottom:3px solid var(--c);flex-wrap:wrap}
+.hj-av{font-size:1.6rem;line-height:1;border-radius:50%;width:46px;height:46px;display:grid;place-items:center;flex:none}
 .hj-av *{font-size:inherit}
 .hj-nome{display:flex;flex-direction:column;min-width:0;flex:1}
-.hj-nome b{font-size:1.3rem;line-height:1.15}.hj-nome span{opacity:.88;font-size:.85rem}
+.hj-nome b{font-size:1.25rem;line-height:1.15}.hj-nome span{color:var(--mut);font-size:.85rem}
 .hj-res{display:flex;gap:6px;flex-wrap:wrap}
-.hj-res span{background:rgba(255,255,255,.22);border-radius:99px;padding:3px 10px;font-weight:700;font-size:.85rem;white-space:nowrap}
-.hj-corpo{padding:12px;display:flex;flex-direction:column;gap:10px}
-.hj-sec{--k:#0f766e;border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--k) 9%,var(--card));border:1px solid color-mix(in srgb,var(--k) 28%,transparent)}
-.hj-sec[data-k=aulas]{--k:#2563eb}.hj-sec[data-k=mochila]{--k:#d97706}.hj-sec[data-k=tpc]{--k:#7c3aed}.hj-sec[data-k=testes]{--k:#dc2626}
-.hj-t{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--k);font-size:1rem;margin-bottom:2px}
-.hj-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--k,var(--pri));background:color-mix(in srgb,var(--k) 18%,transparent);font-size:1.05rem;flex:none}
-.hj-n{margin-left:auto;background:var(--k);color:#fff;border-radius:99px;min-width:24px;text-align:center;padding:1px 8px;font-size:.8rem}
-.hj-ok{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:var(--ok-soft);color:var(--ok);font-size:.9rem;font-weight:600}
-.hj-ok .hj-ic{width:26px;height:26px;font-size:.95rem;background:transparent}
-.hj-ok .hj-v{margin-left:auto;font-weight:800}
-.hj-sec .hoje-linha{border-top:1px dashed color-mix(in srgb,var(--k) 30%,transparent);align-items:center}
+.hj-res span{background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:2px 10px;font-weight:600;font-size:.82rem;white-space:nowrap}
+.hj-corpo{padding:12px;display:flex;flex-direction:column;gap:8px}
+.hj-sec{--k:var(--pri);border-radius:12px;padding:10px 12px;background:var(--card);border:1px solid var(--bd);border-left:4px solid color-mix(in srgb,var(--k) 55%,var(--bd))}
+.hj-sec[data-k=aulas]{--k:#4a6fa5}.hj-sec[data-k=mochila]{--k:#b9822f}.hj-sec[data-k=tpc]{--k:#7d63b0}.hj-sec[data-k=testes]{--k:#b5574f}
+.hj-t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.98rem;margin-bottom:2px}
+.hj-ic{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:color-mix(in srgb,var(--k,var(--pri)) 14%,var(--card));font-size:1rem;flex:none}
+.hj-n{margin-left:auto;color:var(--mut);border:1px solid var(--bd);border-radius:99px;min-width:24px;text-align:center;padding:0 8px;font-size:.78rem;font-weight:600}
+.hj-ok{display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:10px;color:var(--mut);font-size:.88rem}
+.hj-ok .hj-ic{width:24px;height:24px;font-size:.9rem;background:transparent}
+.hj-ok .hj-v{margin-left:auto;color:var(--ok);font-weight:700}
+.hj-sec .hoje-linha{border-top:1px solid var(--bd);align-items:center}
 .hj-sec .hoje-linha:first-of-type{border-top:0}
-.hj-sec .hoje-linha .h{width:auto;min-width:62px;display:flex;flex-direction:column;align-items:center;background:var(--k);color:#fff;border-radius:10px;padding:4px 6px;line-height:1.15}
-.hj-sec .hoje-linha .h b{font-size:1rem}.hj-sec .hoje-linha .h span{font-size:.75rem;opacity:.9}
-.hj-sec .lista>li{border-top:1px dashed color-mix(in srgb,var(--k) 30%,transparent)}
+.hj-sec .hoje-linha .h{width:auto;min-width:60px;display:flex;flex-direction:column;align-items:center;background:color-mix(in srgb,var(--k) 12%,var(--card));color:var(--tx);border-radius:10px;padding:4px 6px;line-height:1.15}
+.hj-sec .hoje-linha .h b{font-size:.98rem}.hj-sec .hoje-linha .h span{font-size:.74rem;color:var(--mut)}
+.hj-sec .lista>li{border-top:1px solid var(--bd)}
 .hj-sec .lista>li:first-child{border-top:0}
+
+/* ---------- aparência ---------- */
+.tema-btn{min-width:42px;padding:6px 10px;font-size:1.15rem;line-height:1}
+.pal{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 12px}
+.pal button{border:2px solid var(--bd);background:var(--card);border-radius:14px;padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:74px;font-size:.82rem}
+.pal button[aria-pressed=true]{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri-soft)}
+.pal i{display:flex;width:44px;height:26px;border-radius:8px;overflow:hidden;border:1px solid var(--bd)}
+.pal i b{flex:1}
 
 </style>
 </head>
@@ -285,7 +300,7 @@ const podeApagar = t => ehPrincipal() || (papel()==='adulto' && APAGAR_ADULTO.in
 const ativos = t => (S.d[t]||[]).filter(x => !x.apagado_em);
 const criancas = () => ativos('criancas');
 const crianca = id => (S.d.criancas||[]).find(c => c.id === id);
-const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '02/12 16:56';
+const VERSAO = '1.0', VERSAO_DATA = '2026-12-01', BUILD = '02/12 17:09';
 const ICONES = [
   ['Pessoas', ['👶','🧒','👦','👧','🧑','👱','👱‍♀️','👨','👩','🧔','👨‍🦰','👩‍🦰','👨‍🦱','👩‍🦱','👨‍🦳','👩‍🦳','👨‍🦲','👩‍🦲','🧓','👴','👵','🙂','😀','😎','🤓','🥳','😇','🤠']],
   ['Famílias', ['👨‍👩‍👧','👨‍👩‍👦','👨‍👩‍👧‍👦','👩‍👧','👨‍👦','👪','🧑‍🤝‍🧑']],
@@ -319,6 +334,19 @@ async function atualiza(tabela, id, obj){            // update que falha se o RL
   if (!d || !d.length) throw new Error('Sem permissão para esta alteração.');
   return d[0];
 }
+
+/* ---------- aparência (paleta + modo claro/escuro) ---------- */
+const PALETAS = {verde:['Verde', '#f1f6f4', '#0f766e'], azul:['Azul', '#eef3f9', '#2f5fb3'], rosa:['Rosa', '#faf1f4', '#b0376f'], areia:['Areia', '#f7f3ec', '#a8641c']};
+function lerTema(){ try { return JSON.parse(localStorage.getItem('fam_tema')) || {}; } catch { return {}; } }
+function gravarTema(t){ try { localStorage.setItem('fam_tema', JSON.stringify(t)); } catch {} }
+const temaEscuro = () => { const m = lerTema().modo || 'auto'; return m === 'escuro' || (m === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); };
+function aplicarTema(){
+  const t = lerTema(), h = document.documentElement;
+  h.dataset.paleta = PALETAS[t.paleta] ? t.paleta : 'verde'; h.dataset.esc = temaEscuro() ? '1' : '0';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(h).getPropertyValue('--pri').trim() || '#0f766e';
+}
+aplicarTema();
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { aplicarTema(); if (typeof render === 'function') render(true); }); } catch {}
 
 /* ---------- aviso das atividades ---------- */
 const AVISO_ATIV = [{v:'',l:'Sem aviso'},{v:'0',l:'À hora de começar'},{v:'15',l:'15 minutos antes'},{v:'30',l:'30 minutos antes'},{v:'45',l:'45 minutos antes'},{v:'60',l:'1 hora antes'},{v:'90',l:'1 hora e meia antes'},{v:'120',l:'2 horas antes'},{v:'180',l:'3 horas antes'}];
@@ -690,7 +718,7 @@ function pendencias(){
   const o = {estudo:0, familia:0};
   if (ehPais()) {
     o.estudo = ativos('tpc').filter(t => t.estado === 'por_confirmar').length + ativos('testes').filter(t => t.estado === 'por_confirmar').length;
-    o.familia = (S.d.pedidos_alteracao||[]).filter(p => p.estado === 'pendente').length;
+    o.familia = (S.d.pedidos_alteracao||[]).filter(p => p.estado === 'pendente' && !p.apagado_em).length;
     if (ehPrincipal()) o.familia += (S.d.membros||[]).filter(m => m.estado === 'pendente').length;
   }
   return o;
@@ -719,7 +747,7 @@ function render(manterScroll){
   restauraFoco(foco);
   if (manterScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
 }
-const cab = (t, sub='', dir='') => `<div class="cab"><div><h1>${esc(t)} <small class="ver" data-act="ver-versao" title="Toca para ver se há versão nova">${esc(fmtVersao())}</small></h1>${sub?`<div class="sub">${esc(sub)}</div>`:''}</div>${dir?`<div class="fila">${dir}</div>`:''}</div>`;
+const cab = (t, sub='', dir='') => `<div class="cab"><div><h1>${esc(t)} <small class="ver" data-act="ver-versao" title="Toca para ver se há versão nova">${esc(fmtVersao())}</small></h1>${sub?`<div class="sub">${esc(sub)}</div>`:''}</div><div class="fila">${dir || ''}<button class="btn tema-btn" data-act="tema-alt" aria-label="${temaEscuro() ? 'Mudar para modo claro' : 'Mudar para modo escuro'}" title="${temaEscuro() ? 'Modo claro' : 'Modo escuro'}">${temaEscuro() ? '☀️' : '🌙'}</button></div></div>`;
 const vazioCriancas = () => `<div class="card vazio">${ehPrincipal() ? 'Ainda não há filhos registados. Vai a <b>Família → Crianças</b> para os acrescentar.' : 'Ainda não há filhos registados. Pede ao principal para os acrescentar.'}
   ${ehPrincipal() ? '<div style="margin-top:8px"><button class="btn pri" data-act="crianca-nova">＋ Acrescentar criança</button></div>' : ''}</div>`;
 const pt = c => `<span class="pt-cor" style="background:${esc(c)}"></span>`;
@@ -929,6 +957,12 @@ function linhaItem(i){
 
 /* ---------- FAMÍLIA ---------- */
 const sec = (k, titulo, corpo, extra='') => `<details class="card" data-sec="${k}" ${S.ui.secs?.[k] ? 'open' : ''}><summary>${titulo}${extra}</summary>${corpo}</details>`;
+function htmlAparencia(){
+  const t = lerTema(), pal = PALETAS[t.paleta] ? t.paleta : 'verde', modo = t.modo || 'auto';
+  return `<p class="mut peq" style="margin:0">Escolhe as cores. Isto só muda <b>neste telemóvel</b>.</p>
+    <div class="pal" role="group" aria-label="Paleta de cores">${Object.entries(PALETAS).map(([k,[n,bg,pr]]) => `<button type="button" data-act="tema-paleta" data-p="${k}" aria-pressed="${k===pal}"><i><b style="background:${bg}"></b><b style="background:${pr}"></b></i>${n}</button>`).join('')}</div>
+    <div class="seg" role="group" aria-label="Modo"><button type="button" class="chip" data-act="tema-modo" data-m="claro" aria-pressed="${modo==='claro'}">☀️ Claro</button><button type="button" class="chip" data-act="tema-modo" data-m="escuro" aria-pressed="${modo==='escuro'}">🌙 Escuro</button><button type="button" class="chip" data-act="tema-modo" data-m="auto" aria-pressed="${modo==='auto'}">📱 Automático</button></div>`;
+}
 function htmlAvisos(){
   const e = S.avisos || 'desligado';
   if (e === 'indisponivel') return '<p class="mut">Este telemóvel ou navegador não suporta avisos. No Android, abre a app instalada (ou o Chrome).</p>';
@@ -940,16 +974,17 @@ function vFamilia(){
   let h = cab(S.famNome, `${PAPEIS[papel()]} · ${S.me.nome}`);
   h += sec('ajuda', '❓ Ajuda e passo a passo', htmlAjuda());
   h += sec('avisos', '🔔 Avisos neste telemóvel', htmlAvisos());
+  h += sec('aparencia', '🎨 Aparência (cores e modo escuro)', htmlAparencia());
   const ms = S.d.membros || [], pend = ms.filter(m => m.estado === 'pendente');
-  const ped = (S.d.pedidos_alteracao || []).slice().sort((a,b) => (b.criado_em||'') < (a.criado_em||'') ? -1 : 1);
+  const ped = (S.d.pedidos_alteracao || []).filter(p => !p.apagado_em).slice().sort((a,b) => (b.criado_em||'') < (a.criado_em||'') ? -1 : 1);
   const pedPend = ped.filter(p => p.estado === 'pendente');
   // pedidos
   const meus = ehFilho() ? ped.filter(p => p.criado_por === S.user.id) : ped;
   h += sec('pedidos', '✋ Pedidos de alteração', `${meus.length ? `<ul class="lista">${meus.slice(0, 20).map(p => `<li><div class="corpo"><div class="tit">${esc(p.mensagem)}</div>
     <div class="mut peq">${esc(nomeMembro(p.criado_por) || '—')} · ${esc(p.tipo)} ${p.crianca_id ? '· ' + esc(crianca(p.crianca_id)?.nome || '') : ''} · ${esc(fmtData((p.criado_em||'').slice(0,10)))}</div>
     ${p.resposta ? `<div class="peq">↳ ${esc(p.resposta)}</div>` : ''}</div>
-    ${p.estado === 'pendente' ? (ehPrincipal() ? `<div class="fila"><button class="btn peq pri" data-act="pedido-resolver" data-id="${p.id}" data-r="aceite">Aceitar</button><button class="btn peq" data-act="pedido-resolver" data-id="${p.id}" data-r="recusado">Recusar</button></div>` : '<span class="tag warn">Pendente</span>') : `<span class="tag ${p.estado==='aceite'?'ok':'err'}">${p.estado==='aceite'?'Aceite':'Recusado'}</span>`}</li>`).join('')}</ul>` : '<div class="vazio">Sem pedidos.</div>'}
-    ${ehPais() || ehFilho() ? '<button class="btn" data-act="pedido-novo">✋ Novo pedido</button>' : ''}`, pedPend.length && ehPais() ? ` <span class="tag warn">${pedPend.length}</span>` : '');
+    ${p.estado === 'pendente' ? (ehPrincipal() ? `<div class="fila"><button class="btn peq pri" data-act="pedido-resolver" data-id="${p.id}" data-r="aceite">Aceitar</button><button class="btn peq" data-act="pedido-resolver" data-id="${p.id}" data-r="recusado">Recusar</button></div>` : '<span class="tag warn">Pendente</span>') : `<span class="tag ${p.estado==='aceite'?'ok':'err'}">${p.estado==='aceite'?'Aceite':'Recusado'}</span>`}${ehPrincipal() ? `<button class="btn peq" data-act="pedido-apagar" data-id="${p.id}" aria-label="Apagar pedido" title="Apagar">🗑</button>` : ''}</li>`).join('')}</ul>` : '<div class="vazio">Sem pedidos.</div>'}
+    <div class="fila">${ehPais() || ehFilho() ? '<button class="btn" data-act="pedido-novo">✋ Novo pedido</button>' : ''}${ehPrincipal() && ped.some(p => p.estado !== 'pendente') ? '<button class="btn" data-act="pedidos-limpar">🧹 Limpar os já respondidos</button>' : ''}</div>`, pedPend.length && ehPais() ? ` <span class="tag warn">${pedPend.length}</span>` : '');
   // membros
   h += sec('membros', '👥 Quem está na família', `${ms.filter(m => m.estado !== 'removido').map(m => {
     const c = m.crianca_id ? crianca(m.crianca_id) : null;
@@ -1511,6 +1546,9 @@ const ACOES = {
   'e-crianca': d => { S.ui.eCrianca = d.id; render(true); },
   'c-lista': d => { S.ui.lista = d.id; S.hist = null; render(true); },
   'horario-novo': () => formHorario(null),
+  'tema-alt': () => { const t = lerTema(); t.modo = temaEscuro() ? 'claro' : 'escuro'; gravarTema(t); aplicarTema(); render(true); },
+  'tema-paleta': d => { const t = lerTema(); t.paleta = d.p; gravarTema(t); aplicarTema(); render(true); },
+  'tema-modo': d => { const t = lerTema(); t.modo = d.m; gravarTema(t); aplicarTema(); render(true); },
   'ativ-pausa': d => {
     const h = porId('horarios', d.id); if (!h) return;
     abrirForm({titulo:'⏸ Pausar avisos — ' + h.nome, aviso:'Durante estes dias não chega nenhum aviso desta atividade. Depois volta tudo ao normal sozinho.',
@@ -1537,6 +1575,18 @@ const ACOES = {
   'proposta-aprovar': d => d.t === 'tpc' ? otimista('tpc', d.id, {estado:'pendente'}) : otimista('testes', d.id, {estado:'confirmado'}),
   'pedido-novo': d => { fecharModal(); formPedido(d.tipo); },
   'pedido-resolver': d => formResolver(d.id, d.r),
+  'pedido-apagar': async d => {
+    const agora = new Date().toISOString();
+    await atualiza('pedidos_alteracao', d.id, {apagado_em:agora}); await recarregar('pedidos_alteracao');
+    toast('Pedido apagado.', '', {rotulo:'Desfazer', fn: async () => { try { await atualiza('pedidos_alteracao', d.id, {apagado_em:null}); await recarregar('pedidos_alteracao'); } catch (e) { toast(msgErro(e), 'err'); } }});
+  },
+  'pedidos-limpar': async () => {
+    const lista = (S.d.pedidos_alteracao || []).filter(p => !p.apagado_em && p.estado !== 'pendente');
+    if (!lista.length || !(await confirmar('Apagar os ' + lista.length + ' pedidos já respondidos? Os pendentes ficam.', 'Apagar', true))) return;
+    const agora = new Date().toISOString();
+    await run(S.sb.from('pedidos_alteracao').update({apagado_em:agora}).in('id', lista.map(p => p.id)).select());
+    await recarregar('pedidos_alteracao'); toast('Pedidos respondidos apagados.', 'ok');
+  },
   'lista-nova': () => formLista(),
   'concluir': async d => {
     const n = await run(S.sb.rpc('concluir_compras', {p_lista:d.id}));
